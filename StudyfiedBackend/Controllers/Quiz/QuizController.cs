@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using StudyfiedBackend.BaseResponse;
 using StudyfiedBackend.Models;
 
@@ -15,10 +16,11 @@ namespace StudyfiedBackend.Controllers.Quize
             this.quizService = quizService;
         }
 
+        [Authorize]
         [HttpPost("getQuiz")]
-        public Task<BaseResponse<Quiz>> get(string topic, string difficulty, int numberOfQuestion, string token)
+        public Task<BaseResponse<Quiz>> get(string topic, string difficulty, int numberOfQuestion)
         {
-            return quizService.getQuiz(topic, difficulty, numberOfQuestion, token);
+            return quizService.getQuiz(topic, difficulty, numberOfQuestion);
         }
 
         [HttpPost("persistQuiz")]

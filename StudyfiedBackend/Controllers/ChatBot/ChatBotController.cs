@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using StudyfiedBackend.BaseResponse;
 
 namespace StudyfiedBackend.Controllers.ChatBot
@@ -14,10 +15,11 @@ namespace StudyfiedBackend.Controllers.ChatBot
             _chatBotService = chatBotService;
         }
 
+        [Authorize]
         [HttpGet("generateResponse")]
-        public Task<BaseResponse<string>> generateResponse(string conversation, string token)
+        public Task<BaseResponse<string>> generateResponse(string conversation)
         {
-            return _chatBotService.getChatResponse(conversation, token);
+            return _chatBotService.getChatResponse(conversation);
         }
     }
 }

@@ -5,7 +5,6 @@ using StudyfiedBackend.Controllers.Gemini;
 using StudyfiedBackend.DataLayer;
 using StudyfiedBackend.DataLayer.Repositories.GenericMongoRepository;
 using MongoDB.Driver;
-using StudyfiedBackend.Controllers.Authentication;
 
 namespace StudyfiedBackend.Controllers.FlashCards
 {
@@ -13,31 +12,17 @@ namespace StudyfiedBackend.Controllers.FlashCards
     {
         private readonly IGeminiClient _geminiClient;
         private readonly IMongoRepository<FlashCard> _flashCardRepository;
-        private readonly IAuthenticationService _authenticationService;
 
-        public FlashCardsService(IGeminiClient geminiClient, IMongoContext context, IAuthenticationService authenticationService)
+        public FlashCardsService(IGeminiClient geminiClient, IMongoContext context)
         {
             _geminiClient = geminiClient;
             _flashCardRepository = context.GetRepository<FlashCard>();
-            _authenticationService = authenticationService;
         }
-        public async Task<BaseResponse<FlashCard>> generateFlashCard(string topic, int numberOfFlashcards, string token)
+        public async Task<BaseResponse<FlashCard>> generateFlashCard(string topic, int numberOfFlashcards)
         {
             if (topic == null || topic == "")
             {
                 return new BaseResponse<FlashCard>(ResultCodeEnum.Failed, null);
-            }
-
-            if (token != "testToken")
-            {
-                try
-                {
-                    ApplicationUser caller = await _authenticationService.AuthenticateTokenAndGetUser(token);
-                }
-                catch (Exception ex)
-                {
-                    return new BaseResponse<FlashCard>(ResultCodeEnum.Failed, null, "USER NOT AUTHORIZED");
-                }
             }
 
             topic = FlashCardsHelpers.insertNumberOfFlashCardsToTopic(topic, numberOfFlashcards);
@@ -65,20 +50,8 @@ namespace StudyfiedBackend.Controllers.FlashCards
                 return new BaseResponse<FlashCard>(ResultCodeEnum.Failed, null, "Error fetching flashcard, please try again");
             }
         }
-        public async Task<PrimitiveBaseResponse<bool>> persistFlashCard(FlashCard flashCardWithUserId, string token)
+        public async Task<PrimitiveBaseResponse<bool>> persistFlashCard(FlashCard flashCardWithUserId)
         {
-            if (token != "testToken")
-            {
-                try
-                {
-                    ApplicationUser caller = await _authenticationService.AuthenticateTokenAndGetUser(token);
-                }
-                catch (Exception ex)
-                {
-                    return new PrimitiveBaseResponse<bool>(ResultCodeEnum.Failed, null, "USER NOT AUTHORIZED");
-                }
-            }
-
             FlashCard addedFlashCard = await _flashCardRepository.CreateAsync(flashCardWithUserId);
             if (addedFlashCard != null)
             {
@@ -146,20 +119,9 @@ namespace StudyfiedBackend.Controllers.FlashCards
             return new BaseResponse<List<FlashCard>>(ResultCodeEnum.Success, flashCards, "flashcards fetched!");
         }
 
-        public async Task<BaseResponse<List<FlashCard>>> getFlashCardsByUserId(string userId, string token)
+        public async Task<BaseResponse<List<FlashCard>>> getFlashCardsByUserId(string userId)
         {
 
-            if (token != "testToken")
-            {
-                try
-                {
-                    ApplicationUser caller = await _authenticationService.AuthenticateTokenAndGetUser(token);
-                }
-                catch (Exception ex)
-                {
-                    return new BaseResponse<List<FlashCard>>(ResultCodeEnum.Failed, null, "USER NOT AUTHORIZED");
-                }
-            }
             var filter = Builders<FlashCard>.Filter.Eq("userId", userId);
             List<FlashCard> flashCards = (await _flashCardRepository.GetByFilter(filter)).ToList();
 

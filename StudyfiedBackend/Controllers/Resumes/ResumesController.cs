@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using StudyfiedBackend.BaseResponse;
 using StudyfiedBackend.Controllers.FlashCards;
 using StudyfiedBackend.Models;
@@ -17,10 +18,11 @@ namespace StudyfiedBackend.Controllers.Resumes
             this.resumesService = resumesService;
         }
 
+        [Authorize]
         [HttpPost("getResume")]
-        public Task<BaseResponse<Resume>> get(string[] encodedImages, string token)
+        public Task<BaseResponse<Resume>> get(string[] encodedImages)
         {
-            return resumesService.getResume(encodedImages, token);
+            return resumesService.getResume(encodedImages);
         }
 
         [HttpPost("persistResume")]

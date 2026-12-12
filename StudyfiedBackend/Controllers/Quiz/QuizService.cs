@@ -4,7 +4,6 @@ using StudyfiedBackend.BaseResponse;
 using StudyfiedBackend.DataLayer;
 using StudyfiedBackend.DataLayer.Repositories.GenericMongoRepository;
 using MongoDB.Driver;
-using StudyfiedBackend.Controllers.Authentication;
 using StudyfiedBackend.Controllers.Gemini;
 
 namespace StudyfiedBackend.Controllers.Quize
@@ -13,28 +12,15 @@ namespace StudyfiedBackend.Controllers.Quize
     {
         private readonly IGeminiClient _geminiClient;
         private readonly IMongoRepository<Quiz> _quizRepository;
-        private readonly IAuthenticationService _authenticationService;
 
-        public QuizService(IGeminiClient geminiClient, IMongoContext context, IAuthenticationService authenticationService)
+        public QuizService(IGeminiClient geminiClient, IMongoContext context)
         {
             _geminiClient = geminiClient;
             _quizRepository = context.GetRepository<Quiz>();
-            _authenticationService = authenticationService;
         }
 
-        public async Task<BaseResponse<Quiz>> getQuiz(string topic, string difficulty, int numberOfQuestions, string token)
+        public async Task<BaseResponse<Quiz>> getQuiz(string topic, string difficulty, int numberOfQuestions)
         {
-            if (token != "testToken")
-            {
-                try
-                {
-                    ApplicationUser caller = await _authenticationService.AuthenticateTokenAndGetUser(token);
-                }
-                catch (Exception ex)
-                {
-                    return new BaseResponse<Quiz>(ResultCodeEnum.Failed, null, "USER NOT AUTHORIZED");
-                }
-            }
             try
             {
                 if (topic == null || topic == "")

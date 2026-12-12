@@ -9,7 +9,6 @@ using System.Drawing;
 using System.Drawing.Imaging;
 using StudyfiedBackend.DataLayer.Repositories.GenericMongoRepository;
 using MongoDB.Driver;
-using StudyfiedBackend.Controllers.Authentication;
 
 
 namespace StudyfiedBackend.Controllers.Resumes
@@ -18,27 +17,15 @@ namespace StudyfiedBackend.Controllers.Resumes
     {
         private readonly IGeminiClient _geminiClient;
         private readonly IMongoRepository<Resume> _resumeRepository;
-        private readonly IAuthenticationService _authenticationService;
 
-        public ResumesService(IGeminiClient geminiClient, IMongoContext context, IAuthenticationService authenticationService)
+        public ResumesService(IGeminiClient geminiClient, IMongoContext context)
         {
             _geminiClient = geminiClient;
             _resumeRepository = context.GetRepository<Resume>();
-            _authenticationService = authenticationService;
         }
 
-        public async Task<BaseResponse<Resume>> getResume(string[] encodedImages, string token)
+        public async Task<BaseResponse<Resume>> getResume(string[] encodedImages)
         {
-
-            try
-            {
-                ApplicationUser caller = await _authenticationService.AuthenticateTokenAndGetUser(token);
-            }
-            catch (Exception ex)
-            {
-                return new BaseResponse<Resume>(ResultCodeEnum.Failed, null, "USER NOT AUTHORIZED");
-            }
-
             if (encodedImages.Any(base64image => string.IsNullOrEmpty(base64image)) || encodedImages.Count() == 0)
             {
                 return new BaseResponse<Resume>(ResultCodeEnum.Failed, null, "Invalid images, please try again.");

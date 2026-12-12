@@ -62,9 +62,7 @@ namespace StudyfiedBackendUnitTests.Helpers.ServiceInterfaces.FlashCards
 
         public FlashCard generateFlashCard(string topic, int numberOfFlashCards)
         {
-            bool isTest = true;
-            string token = "testToken";
-            var url = $"{URLEnums.FLASHCARDS}/generateFlashCard?{nameof(topic)}={topic}&{nameof(numberOfFlashCards)}={numberOfFlashCards}&{nameof(token)}={token}";
+            var url = $"{URLEnums.FLASHCARDS}/generateFlashCard?{nameof(topic)}={topic}&{nameof(numberOfFlashCards)}={numberOfFlashCards}";
 
             var response = _httpClient.PostAsync(url, null).Result;
 
@@ -76,8 +74,7 @@ namespace StudyfiedBackendUnitTests.Helpers.ServiceInterfaces.FlashCards
 
         public bool? persistFlashCard(FlashCard flashCardWithUserId)
         {
-            string token = "testToken";
-            var url = $"{URLEnums.FLASHCARDS}/persistFlashCard?{nameof(token)}={token}";
+            var url = $"{URLEnums.FLASHCARDS}/persistFlashCard";
 
             // Prepare JSON string from FlashCard object
             var jsonContent = JsonConvert.SerializeObject(flashCardWithUserId);
