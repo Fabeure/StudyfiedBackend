@@ -11,8 +11,7 @@ namespace StudyfiedBackendUnitTests.Helpers.ServiceInterfaces.FlashCards
 
         public Quiz generateQuiz(string topic, string difficulty, int numberOfQuestion)
         {
-            string token = "testToken";
-            var url = $"{URLEnums.QUIZ}/getQuiz?{nameof(topic)}={topic}&{nameof(difficulty)}={difficulty}&{nameof(numberOfQuestion)}={numberOfQuestion}&{nameof(token)}={token}";
+            var url = $"{URLEnums.QUIZ}/getQuiz?{nameof(topic)}={topic}&{nameof(difficulty)}={difficulty}&{nameof(numberOfQuestion)}={numberOfQuestion}";
 
             var response = _httpClient.PostAsync(url, null).Result;
 

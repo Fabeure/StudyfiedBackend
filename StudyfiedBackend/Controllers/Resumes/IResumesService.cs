@@ -5,7 +5,7 @@ namespace StudyfiedBackend.Controllers.Resumes
 {
     public interface IResumesService
     {
-        public Task<BaseResponse<Resume>> getResume(string[] encodedImages, string token);
+        public Task<BaseResponse<Resume>> getResume(string[] encodedImages);
         public Task<PrimitiveBaseResponse<bool>> persistResume(Resume resumeWithUserId);
         public Task<BaseResponse<Resume>> getExistingResume(string id);
         public Task<BaseResponse<List<Resume>>> getBatchExistingResume(string[] id);

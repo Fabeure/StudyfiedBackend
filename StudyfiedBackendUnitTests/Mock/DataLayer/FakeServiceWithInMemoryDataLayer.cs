@@ -1,11 +1,16 @@
 ﻿using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.IdentityModel.Tokens;
 using Mongo2Go;
 using MongoDB.Driver;
 using StudyfiedBackend.DataLayer;
 using System.Diagnostics;
+using System.IdentityModel.Tokens.Jwt;
+using System.Net.Http.Headers;
+using System.Text;
 
 namespace StudyfiedBackendUnitTests.Mock.DataLayer
 {
@@ -38,7 +43,20 @@ namespace StudyfiedBackendUnitTests.Mock.DataLayer
                         services.AddSingleton<IMongoContext>((_) => fakeContext);
                     });
                 });
-            FakeHttpClient = _appFactory.CreateClient();
+            FakeHttpClient = CreateClient(_appFactory.Services.GetRequiredService<IConfiguration>()["jwt_key"]);
+        }
+
+        // Signs a token with the given key, so requests go through the real JWT validation.
+        public HttpClient CreateClient(string? signingKey)
+        {
+            var client = _appFactory.CreateClient();
+            if (signingKey != null)
+            {
+                var credentials = new SigningCredentials(new SymmetricSecurityKey(Encoding.UTF8.GetBytes(signingKey)), SecurityAlgorithms.HmacSha256);
+                var token = new JwtSecurityToken(expires: DateTime.UtcNow.AddHours(1), signingCredentials: credentials);
+                client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", new JwtSecurityTokenHandler().WriteToken(token));
+            }
+            return client;
         }
 
         public void ResetDatabase() => Client.DropDatabase("InMemoryDb");

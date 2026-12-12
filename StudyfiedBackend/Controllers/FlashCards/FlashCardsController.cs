@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using StudyfiedBackend.BaseResponse;
 using StudyfiedBackend.Models;
 
@@ -15,16 +16,18 @@ namespace StudyfiedBackend.Controllers.FlashCards
             this.flashCardsService = flashCardsService;
         }
 
+        [Authorize]
         [HttpPost("generateFlashCard")]
-        public Task<BaseResponse<FlashCard>> generateFlashCard(string topic, int numberOfFlashCards, string token)
+        public Task<BaseResponse<FlashCard>> generateFlashCard(string topic, int numberOfFlashCards)
         {
-            return flashCardsService.generateFlashCard(topic, numberOfFlashCards, token);
+            return flashCardsService.generateFlashCard(topic, numberOfFlashCards);
         }
 
+        [Authorize]
         [HttpPost("persistFlashCard")]
-        public Task<PrimitiveBaseResponse<bool>> persistFlashCard(FlashCard flashCardWithUserId, string token)
+        public Task<PrimitiveBaseResponse<bool>> persistFlashCard(FlashCard flashCardWithUserId)
         {
-            return flashCardsService.persistFlashCard(flashCardWithUserId, token);
+            return flashCardsService.persistFlashCard(flashCardWithUserId);
         }
 
         [HttpGet("getFlashCardById")]
@@ -33,10 +36,11 @@ namespace StudyfiedBackend.Controllers.FlashCards
             return flashCardsService.getFlashCardById(id);
         }
 
+        [Authorize]
         [HttpGet("getFlashCardsByUserId")]
-        public Task<BaseResponse<List<FlashCard>>> getFlashCardsByUserId(string userId, string token)
+        public Task<BaseResponse<List<FlashCard>>> getFlashCardsByUserId(string userId)
         {
-            return flashCardsService.getFlashCardsByUserId(userId, token);
+            return flashCardsService.getFlashCardsByUserId(userId);
         }
 
         [HttpGet("getAllFlashCards")]
