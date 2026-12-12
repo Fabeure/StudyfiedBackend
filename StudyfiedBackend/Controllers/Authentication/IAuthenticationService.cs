@@ -7,6 +7,6 @@ namespace StudyfiedBackend.Controllers.Authentication
 {
     public interface IAuthenticationService
     {
-        public ApplicationUser AuthenticateTokenAndGetUser(string token);
+        public Task<ApplicationUser> AuthenticateTokenAndGetUser(string token);
     }
 }

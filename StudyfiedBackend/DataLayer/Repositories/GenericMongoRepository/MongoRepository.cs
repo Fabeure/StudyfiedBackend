@@ -20,7 +20,7 @@ namespace StudyfiedBackend.DataLayer.Repositories.GenericMongoRepository
         public async Task<T> GetByIdAsync(string id)
         {
             var filter = Builders<T>.Filter.Eq("Id", id);
-            return await _collection.FindAsync(filter).Result.FirstOrDefaultAsync();
+            return await _collection.Find(filter).FirstOrDefaultAsync();
         }
 
         public async Task<IEnumerable<T>> GetAllAsync()
@@ -58,7 +58,7 @@ namespace StudyfiedBackend.DataLayer.Repositories.GenericMongoRepository
 
         public async Task<IEnumerable<T>> GetByFilter(FilterDefinition<T> filter)
         {
-            return await _collection.FindAsync(filter).Result.ToListAsync();
+            return await _collection.Find(filter).ToListAsync();
         }
     }
 }

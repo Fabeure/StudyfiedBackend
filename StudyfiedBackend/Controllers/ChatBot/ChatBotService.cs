@@ -17,11 +17,11 @@ namespace StudyfiedBackend.Controllers.ChatBot
             _authenticationService = authenticationService;
         }
 
-        public BaseResponse<string> getChatResponse(string conversation, string token)
+        public async Task<BaseResponse<string>> getChatResponse(string conversation, string token)
         {
             try
             {
-                ApplicationUser caller = _authenticationService.AuthenticateTokenAndGetUser(token);
+                ApplicationUser caller = await _authenticationService.AuthenticateTokenAndGetUser(token);
             }
             catch (Exception ex)
             {
@@ -29,7 +29,7 @@ namespace StudyfiedBackend.Controllers.ChatBot
             }
             conversation = PromptHelper.addHelperToPrompt(conversation, 4, 0);
 
-            var geminiResponse = GenericGeminiClient.GetTextPrompt(_geminiClient, conversation).Result;
+            var geminiResponse = await GenericGeminiClient.GetTextPrompt(_geminiClient, conversation);
 
             string responseContents = geminiResponse.Candidates[0].Content.Parts[0].Text;
 

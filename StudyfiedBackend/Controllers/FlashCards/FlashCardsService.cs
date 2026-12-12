@@ -21,7 +21,7 @@ namespace StudyfiedBackend.Controllers.FlashCards
             _flashCardRepository = context.GetRepository<FlashCard>();
             _authenticationService = authenticationService;
         }
-        public BaseResponse<FlashCard> generateFlashCard(string topic, int numberOfFlashcards, string token)
+        public async Task<BaseResponse<FlashCard>> generateFlashCard(string topic, int numberOfFlashcards, string token)
         {
             if (topic == null || topic == "")
             {
@@ -32,7 +32,7 @@ namespace StudyfiedBackend.Controllers.FlashCards
             {
                 try
                 {
-                    ApplicationUser caller = _authenticationService.AuthenticateTokenAndGetUser(token);
+                    ApplicationUser caller = await _authenticationService.AuthenticateTokenAndGetUser(token);
                 }
                 catch (Exception ex)
                 {
@@ -50,7 +50,7 @@ namespace StudyfiedBackend.Controllers.FlashCards
             {
                 while (!isValidFlashCard)
                 {
-                    var geminiResponse = GenericGeminiClient.GetTextPrompt(_geminiClient, topic).Result;
+                    var geminiResponse = await GenericGeminiClient.GetTextPrompt(_geminiClient, topic);
                     flashCard = FlashCardsHelpers.processFlashCardResponse(geminiResponse);
                     isValidFlashCard = FlashCardsHelpers.validateFlashCardResult(flashCard, numberOfFlashcards);
                 }
@@ -61,13 +61,13 @@ namespace StudyfiedBackend.Controllers.FlashCards
                 return new BaseResponse<FlashCard>(ResultCodeEnum.Failed, null, "Error fetching flashcard, please try again");
             }
         }
-        public PrimitiveBaseResponse<bool> persistFlashCard(FlashCard flashCardWithUserId, string token)
+        public async Task<PrimitiveBaseResponse<bool>> persistFlashCard(FlashCard flashCardWithUserId, string token)
         {
             if (token != "testToken")
             {
                 try
                 {
-                    ApplicationUser caller = _authenticationService.AuthenticateTokenAndGetUser(token);
+                    ApplicationUser caller = await _authenticationService.AuthenticateTokenAndGetUser(token);
                 }
                 catch (Exception ex)
                 {
@@ -75,7 +75,7 @@ namespace StudyfiedBackend.Controllers.FlashCards
                 }
             }
 
-            FlashCard addedFlashCard = _flashCardRepository.CreateAsync(flashCardWithUserId).Result;
+            FlashCard addedFlashCard = await _flashCardRepository.CreateAsync(flashCardWithUserId);
             if (addedFlashCard != null)
             {
                 return new PrimitiveBaseResponse<bool>(ResultCodeEnum.Success, true, $"FlashCard added successfully for user {flashCardWithUserId.userId}");
@@ -83,9 +83,9 @@ namespace StudyfiedBackend.Controllers.FlashCards
             return new PrimitiveBaseResponse<bool>(ResultCodeEnum.Failed, false, $"FlashCard not added for user {flashCardWithUserId.userId}");
         }
 
-        public BaseResponse<FlashCard> getFlashCardById(string id)
+        public async Task<BaseResponse<FlashCard>> getFlashCardById(string id)
         {
-            FlashCard flashCard = _flashCardRepository.GetByIdAsync(id).Result;
+            FlashCard flashCard = await _flashCardRepository.GetByIdAsync(id);
             if (flashCard != null)
             {
                 return new BaseResponse<FlashCard>(ResultCodeEnum.Success, flashCard, $"Succesfully fetched flash card {flashCard.Id}");
@@ -93,9 +93,9 @@ namespace StudyfiedBackend.Controllers.FlashCards
             return new BaseResponse<FlashCard>(ResultCodeEnum.Failed, null, $"No flash card with id {id} found");
         }
 
-        public BaseResponse<List<FlashCard>> getBatchFlashCardsByIds(string[] ids)
+        public async Task<BaseResponse<List<FlashCard>>> getBatchFlashCardsByIds(string[] ids)
         {
-            List<FlashCard> flashCards = _flashCardRepository.GetDocumentsByIdsAsync(ids).Result.ToList();
+            List<FlashCard> flashCards = (await _flashCardRepository.GetDocumentsByIdsAsync(ids)).ToList();
             if (flashCards != null)
             {
                 return new BaseResponse<List<FlashCard>>(ResultCodeEnum.Success, flashCards, "flashCards fetched");
@@ -103,13 +103,13 @@ namespace StudyfiedBackend.Controllers.FlashCards
             return new BaseResponse<List<FlashCard>>(ResultCodeEnum.Failed, null, "failed to fetch flashCards");
         }
         
-        public PrimitiveBaseResponse<bool> updateFlashCard (FlashCard updatedFlashCard)
+        public async Task<PrimitiveBaseResponse<bool>> updateFlashCard(FlashCard updatedFlashCard)
         {
             if (updatedFlashCard == null || string.IsNullOrEmpty(updatedFlashCard.Id))
             {
                 return new PrimitiveBaseResponse<bool>(ResultCodeEnum.Failed, false, "FlashCard not found");
             }
-            bool updated = _flashCardRepository.UpdateAsync(updatedFlashCard.Id, updatedFlashCard).Result;
+            bool updated = await _flashCardRepository.UpdateAsync(updatedFlashCard.Id, updatedFlashCard);
             if (updated)
             {
                 return new PrimitiveBaseResponse<bool>(ResultCodeEnum.Success, true, $"FlashCard updated successfully for user {updatedFlashCard.userId}");
@@ -117,9 +117,9 @@ namespace StudyfiedBackend.Controllers.FlashCards
             return new PrimitiveBaseResponse<bool>(ResultCodeEnum.Failed, false, $"FlashCard not updated for user {updatedFlashCard.userId}");
         }
 
-        public PrimitiveBaseResponse<bool> deleteFlashCard(string id)
+        public async Task<PrimitiveBaseResponse<bool>> deleteFlashCard(string id)
         {
-            bool deleted = _flashCardRepository.DeleteAsync(id).Result;
+            bool deleted = await _flashCardRepository.DeleteAsync(id);
             if (deleted)
             {
                 return new PrimitiveBaseResponse<bool>(ResultCodeEnum.Success, true, $"FlashCard with id : {id} deleted successfully ");
@@ -127,29 +127,29 @@ namespace StudyfiedBackend.Controllers.FlashCards
             return new PrimitiveBaseResponse<bool>(ResultCodeEnum.Failed, false, $"FlashCard not deleted");
         }
 
-        public PrimitiveBaseResponse<bool> batchDeleteFlashCards(string[] ids)
+        public async Task<PrimitiveBaseResponse<bool>> batchDeleteFlashCards(string[] ids)
         {
-           bool deleted = _flashCardRepository.BatchDelete(ids).Result;
+           bool deleted = await _flashCardRepository.BatchDelete(ids);
             if (deleted)
             {
                 return new PrimitiveBaseResponse<bool>(ResultCodeEnum.Success, true, $"FlashCards with ids : {ids} deleted successfully ");
             }
             return new PrimitiveBaseResponse<bool>(ResultCodeEnum.Failed, false, $"FlashCards not deleted");    
         }   
-        public BaseResponse<List<FlashCard>> getAllFlashCards()
+        public async Task<BaseResponse<List<FlashCard>>> getAllFlashCards()
         {
-            List<FlashCard> flashCards = _flashCardRepository.GetAllAsync().Result.ToList();
+            List<FlashCard> flashCards = (await _flashCardRepository.GetAllAsync()).ToList();
             return new BaseResponse<List<FlashCard>>(ResultCodeEnum.Success, flashCards, "flashcards fetched!");
         }
 
-        public BaseResponse<List<FlashCard>> getFlashCardsByUserId(string userId, string token)
+        public async Task<BaseResponse<List<FlashCard>>> getFlashCardsByUserId(string userId, string token)
         {
 
             if (token != "testToken")
             {
                 try
                 {
-                    ApplicationUser caller = _authenticationService.AuthenticateTokenAndGetUser(token);
+                    ApplicationUser caller = await _authenticationService.AuthenticateTokenAndGetUser(token);
                 }
                 catch (Exception ex)
                 {
@@ -157,7 +157,7 @@ namespace StudyfiedBackend.Controllers.FlashCards
                 }
             }
             var filter = Builders<FlashCard>.Filter.Eq("userId", userId);
-            List<FlashCard> flashCards = _flashCardRepository.GetByFilter(filter).Result.ToList();
+            List<FlashCard> flashCards = (await _flashCardRepository.GetByFilter(filter)).ToList();
 
             if (flashCards != null)
             {

@@ -5,6 +5,6 @@ namespace StudyfiedBackend.Controllers.Users
 {
     public interface IUsersService
     {
-        public BaseResponse<ApplicationUser> getUserById(string id);
+        public Task<BaseResponse<ApplicationUser>> getUserById(string id);
     }
 }
