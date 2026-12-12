@@ -1,5 +1,4 @@
-﻿using Amazon.Runtime.Internal.Endpoints.StandardLibrary;
-using Microsoft.AspNetCore.Mvc.ModelBinding;
+﻿using Microsoft.AspNetCore.Mvc.ModelBinding;
 using StudyfiedBackend.BaseResponse;
 using StudyfiedBackend.Controllers.FlashCards;
 using StudyfiedBackend.Models;
