@@ -28,7 +28,7 @@ namespace StudyfiedBackend.Controllers.Resumes
         {
             if (encodedImages.Any(base64image => string.IsNullOrEmpty(base64image)) || encodedImages.Count() == 0)
             {
-                return new BaseResponse<Resume>(ResultCodeEnum.Failed, null, "Invalid images, please try again.");
+                return new BaseResponse<Resume>(ResultCodeEnum.BadRequest, null, "Invalid images, please try again.");
             }
 
             string prompt = PromptHelper.addHelperToPrompt("", 2, 0);
@@ -90,7 +90,7 @@ namespace StudyfiedBackend.Controllers.Resumes
             {
                 return new BaseResponse<Resume>(ResultCodeEnum.Success, resume, $"Successfully fetched resume {resume.Id}");
             }
-            return new BaseResponse<Resume>(ResultCodeEnum.Failed, null, $"No resume with id {id} found");
+            return new BaseResponse<Resume>(ResultCodeEnum.NotFound, null, $"No resume with id {id} found");
         }
 
         public async Task<BaseResponse<List<Resume>>> getBatchExistingResume(string[] id)
@@ -107,7 +107,7 @@ namespace StudyfiedBackend.Controllers.Resumes
         {
             if (updatedResume == null || string.IsNullOrEmpty(updatedResume.Id))
             {
-                return new PrimitiveBaseResponse<bool>(ResultCodeEnum.Failed, false, "Resume not found");
+                return new PrimitiveBaseResponse<bool>(ResultCodeEnum.BadRequest, false, "Resume not found");
             }
             bool updated = await _resumeRepository.UpdateAsync(updatedResume.Id, updatedResume);
             if (updated)
@@ -124,7 +124,7 @@ namespace StudyfiedBackend.Controllers.Resumes
             {
                 return new PrimitiveBaseResponse<bool>(ResultCodeEnum.Success, true, $"Resume with id : {id} deleted successfully");
             }
-            return new PrimitiveBaseResponse<bool>(ResultCodeEnum.Failed, false, $"Resume not deleted");
+            return new PrimitiveBaseResponse<bool>(ResultCodeEnum.NotFound, false, $"Resume not deleted");
         }
 
         public async Task<PrimitiveBaseResponse<bool>> deleteBatchResume(string[] id)
@@ -134,7 +134,7 @@ namespace StudyfiedBackend.Controllers.Resumes
             {
                 return new PrimitiveBaseResponse<bool>(ResultCodeEnum.Success, true, $"Resumes with ids : {id} deleted successfully");
             }
-            return new PrimitiveBaseResponse<bool>(ResultCodeEnum.Failed, false, $"Resumes not deleted");
+            return new PrimitiveBaseResponse<bool>(ResultCodeEnum.NotFound, false, $"Resumes not deleted");
         }
 
         public async Task<BaseResponse<List<Resume>>> getAllResumes()

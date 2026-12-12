@@ -13,6 +13,6 @@ namespace StudyfiedBackend.BaseResponse
             => response.ResultCode == ResultCodeEnum.Success;
 
         public static bool IsFailed(this IWithResultCode response)
-            => response.ResultCode == ResultCodeEnum.Failed;
+            => response.ResultCode != ResultCodeEnum.Success;
     }
 }

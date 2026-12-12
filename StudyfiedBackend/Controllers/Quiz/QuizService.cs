@@ -25,12 +25,12 @@ namespace StudyfiedBackend.Controllers.Quize
             {
                 if (topic == null || topic == "")
                 {
-                    return new BaseResponse<Quiz>(ResultCodeEnum.Failed, null, "Please enter a valid topic");
+                    return new BaseResponse<Quiz>(ResultCodeEnum.BadRequest, null, "Please enter a valid topic");
                 }
 
                 if (numberOfQuestions > 4 || numberOfQuestions == 0)
                 {
-                    return new BaseResponse<Quiz>(ResultCodeEnum.Failed, null, "Please enter a valid amount of questions: no more than 8");
+                    return new BaseResponse<Quiz>(ResultCodeEnum.BadRequest, null, "Please enter a valid amount of questions: no more than 8");
                 }
 
                 Quiz quiz = new Quiz(topic, difficulty, numberOfQuestions);
@@ -78,7 +78,7 @@ namespace StudyfiedBackend.Controllers.Quize
         {
             if (quizWithUserId == null)
             {
-                return new PrimitiveBaseResponse<bool>(ResultCodeEnum.Failed, false);
+                return new PrimitiveBaseResponse<bool>(ResultCodeEnum.BadRequest, false);
             }
 
             await _quizRepository.CreateAsync(quizWithUserId);
@@ -89,13 +89,13 @@ namespace StudyfiedBackend.Controllers.Quize
         {
             if (id == null || id == "")
             {
-                return new BaseResponse<Quiz>(ResultCodeEnum.Failed, null);
+                return new BaseResponse<Quiz>(ResultCodeEnum.BadRequest, null);
             }
 
             Quiz quiz = await _quizRepository.GetByIdAsync(id);
             if (quiz == null)
             {
-                return new BaseResponse<Quiz>(ResultCodeEnum.Failed, null);
+                return new BaseResponse<Quiz>(ResultCodeEnum.NotFound, null);
             }
 
             return new BaseResponse<Quiz>(ResultCodeEnum.Success, quiz, "Succesfully fetched Quiz");
@@ -116,7 +116,7 @@ namespace StudyfiedBackend.Controllers.Quize
         {
             if (updatedQuiz == null || string.IsNullOrEmpty(updatedQuiz.Id))
             {
-                return new PrimitiveBaseResponse<bool>(ResultCodeEnum.Failed, false, "Quiz not found");
+                return new PrimitiveBaseResponse<bool>(ResultCodeEnum.BadRequest, false, "Quiz not found");
             }
 
             bool updated = await _quizRepository.UpdateAsync(updatedQuiz.Id, updatedQuiz);
@@ -134,7 +134,7 @@ namespace StudyfiedBackend.Controllers.Quize
             {
                 return new PrimitiveBaseResponse<bool>(ResultCodeEnum.Success, true, $"Quiz with id : {id} deleted successfully ");
             }
-            return new PrimitiveBaseResponse<bool>(ResultCodeEnum.Failed, false, $"Quiz not deleted");
+            return new PrimitiveBaseResponse<bool>(ResultCodeEnum.NotFound, false, $"Quiz not deleted");
         }
 
         public async Task<PrimitiveBaseResponse<bool>> deleteBatchQuiz(string[] id)
@@ -144,7 +144,7 @@ namespace StudyfiedBackend.Controllers.Quize
             {
                 return new PrimitiveBaseResponse<bool>(ResultCodeEnum.Success, true, $"Quizzes with ids : {id} deleted successfully ");
             }
-            return new PrimitiveBaseResponse<bool>(ResultCodeEnum.Failed, false, $"Quizzes not deleted");
+            return new PrimitiveBaseResponse<bool>(ResultCodeEnum.NotFound, false, $"Quizzes not deleted");
         }
 
         public async Task<BaseResponse<List<Quiz>>> getAllQuizzes()
@@ -162,7 +162,7 @@ namespace StudyfiedBackend.Controllers.Quize
         {
             if (userId == null || userId == "")
             {
-                return new BaseResponse<List<Quiz>>(ResultCodeEnum.Failed, null, "Please enter a valid userId");
+                return new BaseResponse<List<Quiz>>(ResultCodeEnum.BadRequest, null, "Please enter a valid userId");
             }
 
             var filter = Builders<Quiz>.Filter.Eq("userId", userId);

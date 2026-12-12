@@ -55,19 +55,19 @@ namespace StudyfiedBackend.Controllers.Resumes
             return resumesService.getAllResumes();
         }
 
-        [HttpPost("updateResume")]
+        [HttpPut("updateResume")]
         public Task<PrimitiveBaseResponse<bool>> updateResume(Resume resume)
         {
             return resumesService.updateResume(resume);
         }
 
-        [HttpGet("deleteResume")]
+        [HttpDelete("deleteResume")]
         public Task<PrimitiveBaseResponse<bool>> deleteResume(string id)
         {
             return resumesService.deleteResume(id);
         }
 
-        [HttpGet("deleteBatchResume")]
+        [HttpDelete("deleteBatchResume")]
         public Task<PrimitiveBaseResponse<bool>> deleteBatchResume(string[] id)
         {
             return resumesService.deleteBatchResume(id);

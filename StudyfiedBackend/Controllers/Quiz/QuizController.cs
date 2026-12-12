@@ -53,19 +53,19 @@ namespace StudyfiedBackend.Controllers.Quize
             return quizService.getAllQuizzes();
         }
 
-        [HttpPost("updateQuiz")]
+        [HttpPut("updateQuiz")]
         public Task<PrimitiveBaseResponse<bool>> updateQuiz(Quiz quiz)
         {
             return quizService.updateQuiz(quiz);
         }
 
-        [HttpGet("deleteQuiz")]
+        [HttpDelete("deleteQuiz")]
         public Task<PrimitiveBaseResponse<bool>> deleteQuiz(string id)
         {
             return quizService.deleteQuiz(id);
         }
 
-        [HttpGet("deleteBatchQuiz")]
+        [HttpDelete("deleteBatchQuiz")]
         public Task<PrimitiveBaseResponse<bool>> deleteBatchQuiz(string[] id)
         {
             return quizService.deleteBatchQuiz(id);
