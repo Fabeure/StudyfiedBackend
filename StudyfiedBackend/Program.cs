@@ -21,6 +21,14 @@ using DotnetGeminiSDK.Config;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Repo-root .env, 4 levels above bin/<Config>/<TFM>/. Absent in Docker, which uses real env vars.
+var envFile = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".env");
+if (File.Exists(envFile))
+    builder.Configuration.AddInMemoryCollection(File.ReadAllLines(envFile)
+        .Select(line => line.Split('=', 2))
+        .Where(kv => kv.Length == 2 && !kv[0].TrimStart().StartsWith('#'))
+        .Select(kv => new KeyValuePair<string, string?>(kv[0].Trim(), kv[1].Trim().Trim('"'))));
+
 string[] origins = { "https://fabeure.github.io", "https://localhost:5173", "https://saber-azouzi.github.io", "http://localhost:4200" };
 // Add services to the container.
 BsonSerializer.RegisterSerializer(new GuidSerializer(MongoDB.Bson.BsonType.String));
@@ -31,7 +39,7 @@ var mongoDbIdentityConfig = new MongoDbIdentityConfiguration
 {
     MongoDbSettings = new MongoDbSettings
     {
-        ConnectionString = "mongodb+srv://Fabeure:Fabeure@fabeure.tsdcgd5.mongodb.net/?retryWrites=true&w=majority&appName=Fabeure",
+        ConnectionString = builder.Configuration["mongodb_uri"],
         DatabaseName = "Studyfied"
     },
     IdentityOptionsAction = options =>
@@ -92,15 +100,15 @@ builder.Services.AddSingleton<IMongoContext, MongoContext>();
 
 builder.Services.AddSingleton<IGeminiClient>(provider =>
 {
-    var apiKey = builder.Configuration.GetValue<string>("GeminiApiKey");
+    var apiKey = builder.Configuration["gemini_api_key"];
     var config = new GoogleGeminiConfig
     {
         ApiKey = apiKey,
-        DefaultTextModel = "gemini-2.5-flash-lite-preview-09-2025",
+        DefaultTextModel = "gemini-3.5-flash-lite",
 
         // CRITICAL: Override ALL base URLs to match your model
-        TextBaseUrl = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-09-2025",
-        ImageBaseUrl = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite-preview-09-2025",
+        TextBaseUrl = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite",
+        ImageBaseUrl = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite",
         ModelBaseUrl = "https://generativelanguage.googleapis.com/v1beta/models",
         EmbeddingBaseUrl = "https://generativelanguage.googleapis.com/v1beta/models",
 

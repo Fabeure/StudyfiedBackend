@@ -12,7 +12,7 @@ namespace StudyfiedBackend.DataLayer
 
         public MongoContext(IConfiguration configuration)
         {
-            var connectionString = configuration.GetValue<string>("MongoDB:ConnectionURI");
+            var connectionString = configuration.GetValue<string>("mongodb_uri");
             _client = new MongoClient(connectionString);
             _database = _client.GetDatabase(configuration.GetValue<string>("MongoDB:DatabaseName"));
         }
