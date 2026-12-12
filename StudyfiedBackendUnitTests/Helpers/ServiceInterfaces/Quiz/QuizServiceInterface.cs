@@ -9,13 +9,13 @@ namespace StudyfiedBackendUnitTests.Helpers.ServiceInterfaces.FlashCards
         public QuizServiceInterface(HttpClient client) : base(client) { }
 
 
-        public Quiz generateQuiz(string topic, string difficulty, int numberOfQuestion)
+        public async Task<Quiz> generateQuiz(string topic, string difficulty, int numberOfQuestion)
         {
             var url = $"{URLEnums.QUIZ}/getQuiz?{nameof(topic)}={topic}&{nameof(difficulty)}={difficulty}&{nameof(numberOfQuestion)}={numberOfQuestion}";
 
-            var response = _httpClient.PostAsync(url, null).Result;
+            var response = await _httpClient.PostAsync(url, null);
 
-            BaseResponse<Quiz>? deserializedResponse = response.Content.ReadFromJsonAsync<BaseResponse<Quiz>>().Result;
+            BaseResponse<Quiz>? deserializedResponse = await response.Content.ReadFromJsonAsync<BaseResponse<Quiz>>();
 
             if (deserializedResponse == null || deserializedResponse.ResultItem == null) { throw new Exception(message: "Error deserializing response. Please check your return type"); }
             return deserializedResponse.ResultItem;

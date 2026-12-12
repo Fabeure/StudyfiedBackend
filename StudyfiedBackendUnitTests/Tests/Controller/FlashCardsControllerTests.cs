@@ -20,7 +20,7 @@ namespace StudyfiedBackendUnitTests.Tests.Controller
         }
 
         [Fact]
-        public void InsertAndGetAllFlashCardsTest()
+        public async Task InsertAndGetAllFlashCardsTest()
         {
             // Scenario: Insert flash card and retrieve all flash cards
             // Step 1: Arrange - Prepare test data and a new flash card
@@ -32,8 +32,8 @@ namespace StudyfiedBackendUnitTests.Tests.Controller
             FlashCard flashCard = new FlashCard(items: testData, userId: "salem ena user");
 
             // Step 2: Act - Insert the flash card and retrieve all flash cards
-            service.persistFlashCard(flashCardWithUserId: flashCard);
-            List<FlashCard> flashcards = service.getAllFlashCards();
+            await service.persistFlashCard(flashCardWithUserId: flashCard);
+            List<FlashCard> flashcards = await service.getAllFlashCards();
 
             // Step 3: Assert - Verify the flash card is inserted and retrieved correctly
             flashcards.Should().NotBeEmpty();
@@ -43,7 +43,7 @@ namespace StudyfiedBackendUnitTests.Tests.Controller
         }
 
         [Fact]
-        public void getFlashCardTest()
+        public async Task getFlashCardTest()
         {
             // Scenario: Generate flash cards
             // Step 1: Arrange - Define topic and number of flash cards to generate
@@ -53,7 +53,7 @@ namespace StudyfiedBackendUnitTests.Tests.Controller
             // Step 2: Act - Generate flash cards
             for (int i = 0; i < numberOfFlashCards; i++)
             {
-                FlashCard flashCard = service.generateFlashCard(randomTopic, i + 1);
+                FlashCard flashCard = await service.generateFlashCard(randomTopic, i + 1);
 
                 // Step 3: Assert - Verify each generated flash card
                 flashCard.Should().NotBeNull();
@@ -65,26 +65,26 @@ namespace StudyfiedBackendUnitTests.Tests.Controller
         }
 
         [Fact]
-        public void DeleteFlashCardTest()
+        public async Task DeleteFlashCardTest()
         {
             // Scenario: Delete a single flash card
             // Step 1: Arrange - Generate a flash card and persist it
             string topic = "history";
             int numberOfFlashCards = 3;
-            FlashCard flashCard = service.generateFlashCard(topic, numberOfFlashCards);
-            service.persistFlashCard(flashCard);
-            FlashCard addedFlashCard = service.getAllFlashCards().First();
+            FlashCard flashCard = await service.generateFlashCard(topic, numberOfFlashCards);
+            await service.persistFlashCard(flashCard);
+            FlashCard addedFlashCard = (await service.getAllFlashCards()).First();
 
             // Step 2: Act - Delete the flash card
-            bool? result = service.deleteFlashCard(addedFlashCard.Id);
+            bool? result = await service.deleteFlashCard(addedFlashCard.Id);
 
             // Step 3: Assert - Verify the flash card is deleted
-            service.getAllFlashCards().Should().BeEmpty();
+            (await service.getAllFlashCards()).Should().BeEmpty();
             result.Should().BeTrue();
         }
 
         [Fact]
-        public void BatchDeleteFlashCardTest()
+        public async Task BatchDeleteFlashCardTest()
         {
             // Scenario: Batch delete multiple flash cards
             // Step 1: Arrange - Generate multiple flash cards and persist them
@@ -92,36 +92,36 @@ namespace StudyfiedBackendUnitTests.Tests.Controller
             int numberOfFlashCards = 3;
             for (int i = 0; i < 2; i++)
             {
-                FlashCard flashCard = service.generateFlashCard(topic, numberOfFlashCards);
-                service.persistFlashCard(flashCard);
+                FlashCard flashCard = await service.generateFlashCard(topic, numberOfFlashCards);
+                await service.persistFlashCard(flashCard);
             }
-            List<FlashCard> addedFlashCards = service.getAllFlashCards();
+            List<FlashCard> addedFlashCards = await service.getAllFlashCards();
             List<string> ids = addedFlashCards.Select(flashcard => flashcard.Id).ToList();
 
             // Step 2: Act - Batch delete the flash cards
-            bool result = service.batchDeleteFlashCards(ids).Value;
+            bool result = (await service.batchDeleteFlashCards(ids)).Value;
 
             // Step 3: Assert - Verify all flash cards are deleted
-            service.getAllFlashCards().Should().BeEmpty();
+            (await service.getAllFlashCards()).Should().BeEmpty();
         }
 
         [Fact]
-        public void UpdateFlashCardTest()
+        public async Task UpdateFlashCardTest()
         {
             // Scenario: Update a flash card
             // Step 1: Arrange - Generate a flash card and persist it
             string topic = "history";
             int numberOfFlashCards = 3;
-            FlashCard flashCard = service.generateFlashCard(topic, numberOfFlashCards);
-            service.persistFlashCard(flashCard);
-            FlashCard addedFlashCard = service.getAllFlashCards().First();
+            FlashCard flashCard = await service.generateFlashCard(topic, numberOfFlashCards);
+            await service.persistFlashCard(flashCard);
+            FlashCard addedFlashCard = (await service.getAllFlashCards()).First();
 
             // Step 2: Act - Update the flash card
             addedFlashCard.userId = "this is a test";
-            service.updateFlashCard(flashCardToUpdate: addedFlashCard);
+            await service.updateFlashCard(flashCardToUpdate: addedFlashCard);
 
             // Step 3: Assert - Verify the flash card is updated correctly
-            FlashCard updatedFlashCard = service.getAllFlashCards().First();
+            FlashCard updatedFlashCard = (await service.getAllFlashCards()).First();
             updatedFlashCard.userId.Should().Be(addedFlashCard.userId);
         }
 
