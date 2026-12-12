@@ -132,15 +132,15 @@ namespace StudyfiedBackendUnitTests.Tests.Controller
             FlashCard myFlashCard = (await service.getMyFlashCards()).First();
             var otherUser = fakeClientWithInMemoryDataLayer.CreateClient(fakeClientWithInMemoryDataLayer.JwtKey, userId: "someone-else");
 
-            (await otherUser.GetAsync($"{URLEnums.FLASHCARDS}/getFlashCardById?id={myFlashCard.Id}")).StatusCode.Should().Be(HttpStatusCode.NotFound);
-            (await otherUser.DeleteAsync($"{URLEnums.FLASHCARDS}/deleteFlashCard?id={myFlashCard.Id}")).StatusCode.Should().Be(HttpStatusCode.NotFound);
+            (await otherUser.GetAsync($"{URLEnums.FLASHCARDS}/{myFlashCard.Id}")).StatusCode.Should().Be(HttpStatusCode.NotFound);
+            (await otherUser.DeleteAsync($"{URLEnums.FLASHCARDS}/{myFlashCard.Id}")).StatusCode.Should().Be(HttpStatusCode.NotFound);
             (await service.getMyFlashCards()).Should().ContainSingle();
         }
 
         [Fact]
         public async Task GetUnknownFlashCardReturnsNotFound()
         {
-            var response = await fakeClientWithInMemoryDataLayer.FakeHttpClient.GetAsync($"{URLEnums.FLASHCARDS}/getFlashCardById?id=000000000000000000000000");
+            var response = await fakeClientWithInMemoryDataLayer.FakeHttpClient.GetAsync($"{URLEnums.FLASHCARDS}/000000000000000000000000");
 
             response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         }

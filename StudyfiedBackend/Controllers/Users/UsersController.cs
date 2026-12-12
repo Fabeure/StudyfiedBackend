@@ -8,6 +8,8 @@ using StudyfiedBackend.Models;
 namespace StudyfiedBackend.Controllers.Users
 {
     [Authorize]
+    [Route("api/v1/users")]
+    [ApiController]
     public class UsersController : ControllerBase
     {
         private readonly IUsersService _usersService;
@@ -18,7 +20,7 @@ namespace StudyfiedBackend.Controllers.Users
             _usersService = usersService;
         }
 
-        [HttpGet("getUserById")]
+        [HttpGet("{id}")]
         public Task<BaseResponse<ApplicationUser>> getUserById(string id)
         {
             return _usersService.getUserById(id, UserId);
