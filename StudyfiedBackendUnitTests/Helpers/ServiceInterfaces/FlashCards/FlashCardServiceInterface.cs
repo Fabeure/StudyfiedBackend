@@ -22,9 +22,9 @@ namespace StudyfiedBackendUnitTests.Helpers.ServiceInterfaces.FlashCards
             throw new NotImplementedException();
         }
 
-        public async Task<List<FlashCard>> getAllFlashCards()
+        public async Task<List<FlashCard>> getMyFlashCards()
         {
-            var url = $"{URLEnums.FLASHCARDS}/getAllFlashCards";
+            var url = $"{URLEnums.FLASHCARDS}/getFlashCardsByUserId";
             var response = await _httpClient.GetAsync(url);
 
             BaseResponse<List<FlashCard>>? deserializedResponse = await response.Content.ReadFromJsonAsync<BaseResponse<List<FlashCard>>>();

@@ -74,8 +74,9 @@ namespace StudyfiedBackend.Controllers.Resumes
             return new BaseResponse<Resume>(ResultCodeEnum.Failed, null, "Could not summarize the images, please try again.");
         }
 
-        public async Task<PrimitiveBaseResponse<bool>> persistResume(Resume resumeWithUserId)
+        public async Task<PrimitiveBaseResponse<bool>> persistResume(Resume resumeWithUserId, string userId)
         {
+            resumeWithUserId.UserId = userId;
             Resume addedResume = await _resumeRepository.CreateAsync(resumeWithUserId);
             if (addedResume != null)
             {
@@ -84,19 +85,19 @@ namespace StudyfiedBackend.Controllers.Resumes
             return new PrimitiveBaseResponse<bool>(ResultCodeEnum.Failed, false, $"Resume not added for user {resumeWithUserId.UserId}");
         }
 
-        public async Task<BaseResponse<Resume>> getExistingResume(string id)
+        public async Task<BaseResponse<Resume>> getExistingResume(string id, string userId)
         {
             Resume resume = await _resumeRepository.GetByIdAsync(id);
-            if (resume != null)
+            if (resume != null && resume.IsOwnedBy(userId))
             {
                 return new BaseResponse<Resume>(ResultCodeEnum.Success, resume, $"Successfully fetched resume {resume.Id}");
             }
             return new BaseResponse<Resume>(ResultCodeEnum.NotFound, null, $"No resume with id {id} found");
         }
 
-        public async Task<BaseResponse<List<Resume>>> getBatchExistingResume(string[] id)
+        public async Task<BaseResponse<List<Resume>>> getBatchExistingResume(string[] id, string userId)
         {
-            List<Resume> resumes = (await _resumeRepository.GetDocumentsByIdsAsync(id)).ToList();
+            List<Resume> resumes = (await _resumeRepository.GetDocumentsByIdsAsync(id)).Where(item => item.IsOwnedBy(userId)).ToList();
             if (resumes != null)
             {
                 return new BaseResponse<List<Resume>>(ResultCodeEnum.Success, resumes, "resumes fetched");
@@ -104,12 +105,18 @@ namespace StudyfiedBackend.Controllers.Resumes
             return new BaseResponse<List<Resume>>(ResultCodeEnum.Failed, null, "failed to fetch resumes");
         }
 
-        public async Task<PrimitiveBaseResponse<bool>> updateResume(Resume updatedResume)
+        public async Task<PrimitiveBaseResponse<bool>> updateResume(Resume updatedResume, string userId)
         {
             if (updatedResume == null || string.IsNullOrEmpty(updatedResume.Id))
             {
                 return new PrimitiveBaseResponse<bool>(ResultCodeEnum.BadRequest, false, "Resume not found");
             }
+            Resume existing = await _resumeRepository.GetByIdAsync(updatedResume.Id);
+            if (existing == null || !existing.IsOwnedBy(userId))
+            {
+                return new PrimitiveBaseResponse<bool>(ResultCodeEnum.NotFound, false, "Resume not found");
+            }
+            updatedResume.UserId = userId;
             bool updated = await _resumeRepository.UpdateAsync(updatedResume.Id, updatedResume);
             if (updated)
             {
@@ -118,9 +125,10 @@ namespace StudyfiedBackend.Controllers.Resumes
             return new PrimitiveBaseResponse<bool>(ResultCodeEnum.Failed, false, $"Resume not updated for user {updatedResume.UserId}");
         }
 
-        public async Task<PrimitiveBaseResponse<bool>> deleteResume(string id)
+        public async Task<PrimitiveBaseResponse<bool>> deleteResume(string id, string userId)
         {
-            bool deleted = await _resumeRepository.DeleteAsync(id);
+            Resume existing = await _resumeRepository.GetByIdAsync(id);
+            bool deleted = existing != null && existing.IsOwnedBy(userId) && await _resumeRepository.DeleteAsync(id);
             if (deleted)
             {
                 return new PrimitiveBaseResponse<bool>(ResultCodeEnum.Success, true, $"Resume with id : {id} deleted successfully");
@@ -128,9 +136,10 @@ namespace StudyfiedBackend.Controllers.Resumes
             return new PrimitiveBaseResponse<bool>(ResultCodeEnum.NotFound, false, $"Resume not deleted");
         }
 
-        public async Task<PrimitiveBaseResponse<bool>> deleteBatchResume(string[] id)
+        public async Task<PrimitiveBaseResponse<bool>> deleteBatchResume(string[] id, string userId)
         {
-            bool deleted = await _resumeRepository.BatchDelete(id);
+            var existing = await _resumeRepository.GetDocumentsByIdsAsync(id);
+            bool deleted = existing.All(item => item.IsOwnedBy(userId)) && await _resumeRepository.BatchDelete(id);
             if (deleted)
             {
                 return new PrimitiveBaseResponse<bool>(ResultCodeEnum.Success, true, $"Resumes with ids : {id} deleted successfully");
@@ -138,15 +147,9 @@ namespace StudyfiedBackend.Controllers.Resumes
             return new PrimitiveBaseResponse<bool>(ResultCodeEnum.NotFound, false, $"Resumes not deleted");
         }
 
-        public async Task<BaseResponse<List<Resume>>> getAllResumes()
-        {
-            List<Resume> resumes = (await _resumeRepository.GetAllAsync()).ToList();
-            return new BaseResponse<List<Resume>>(ResultCodeEnum.Success, resumes, "resumes fetched!");
-        }
-
         public async Task<BaseResponse<List<Resume>>> getResumesByUserId(string userId)
         {
-            var filter = Builders<Resume>.Filter.Eq("userId", userId);
+            var filter = Builders<Resume>.Filter.Eq(resume => resume.UserId, userId);
             List<Resume> resumes = (await _resumeRepository.GetByFilter(filter)).ToList();
 
             if (resumes != null)

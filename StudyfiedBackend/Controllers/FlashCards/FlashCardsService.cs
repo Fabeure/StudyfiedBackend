@@ -51,8 +51,9 @@ namespace StudyfiedBackend.Controllers.FlashCards
                 return new BaseResponse<FlashCard>(ResultCodeEnum.Failed, null, "Error fetching flashcard, please try again");
             }
         }
-        public async Task<PrimitiveBaseResponse<bool>> persistFlashCard(FlashCard flashCardWithUserId)
+        public async Task<PrimitiveBaseResponse<bool>> persistFlashCard(FlashCard flashCardWithUserId, string userId)
         {
+            flashCardWithUserId.userId = userId;
             FlashCard addedFlashCard = await _flashCardRepository.CreateAsync(flashCardWithUserId);
             if (addedFlashCard != null)
             {
@@ -61,32 +62,28 @@ namespace StudyfiedBackend.Controllers.FlashCards
             return new PrimitiveBaseResponse<bool>(ResultCodeEnum.Failed, false, $"FlashCard not added for user {flashCardWithUserId.userId}");
         }
 
-        public async Task<BaseResponse<FlashCard>> getFlashCardById(string id)
+        public async Task<BaseResponse<FlashCard>> getFlashCardById(string id, string userId)
         {
             FlashCard flashCard = await _flashCardRepository.GetByIdAsync(id);
-            if (flashCard != null)
+            if (flashCard != null && flashCard.IsOwnedBy(userId))
             {
                 return new BaseResponse<FlashCard>(ResultCodeEnum.Success, flashCard, $"Succesfully fetched flash card {flashCard.Id}");
             }
             return new BaseResponse<FlashCard>(ResultCodeEnum.NotFound, null, $"No flash card with id {id} found");
         }
-
-        public async Task<BaseResponse<List<FlashCard>>> getBatchFlashCardsByIds(string[] ids)
-        {
-            List<FlashCard> flashCards = (await _flashCardRepository.GetDocumentsByIdsAsync(ids)).ToList();
-            if (flashCards != null)
-            {
-                return new BaseResponse<List<FlashCard>>(ResultCodeEnum.Success, flashCards, "flashCards fetched");
-            }
-            return new BaseResponse<List<FlashCard>>(ResultCodeEnum.Failed, null, "failed to fetch flashCards");
-        }
         
-        public async Task<PrimitiveBaseResponse<bool>> updateFlashCard(FlashCard updatedFlashCard)
+        public async Task<PrimitiveBaseResponse<bool>> updateFlashCard(FlashCard updatedFlashCard, string userId)
         {
             if (updatedFlashCard == null || string.IsNullOrEmpty(updatedFlashCard.Id))
             {
                 return new PrimitiveBaseResponse<bool>(ResultCodeEnum.BadRequest, false, "FlashCard not found");
             }
+            FlashCard existing = await _flashCardRepository.GetByIdAsync(updatedFlashCard.Id);
+            if (existing == null || !existing.IsOwnedBy(userId))
+            {
+                return new PrimitiveBaseResponse<bool>(ResultCodeEnum.NotFound, false, "FlashCard not found");
+            }
+            updatedFlashCard.userId = userId;
             bool updated = await _flashCardRepository.UpdateAsync(updatedFlashCard.Id, updatedFlashCard);
             if (updated)
             {
@@ -95,9 +92,10 @@ namespace StudyfiedBackend.Controllers.FlashCards
             return new PrimitiveBaseResponse<bool>(ResultCodeEnum.Failed, false, $"FlashCard not updated for user {updatedFlashCard.userId}");
         }
 
-        public async Task<PrimitiveBaseResponse<bool>> deleteFlashCard(string id)
+        public async Task<PrimitiveBaseResponse<bool>> deleteFlashCard(string id, string userId)
         {
-            bool deleted = await _flashCardRepository.DeleteAsync(id);
+            FlashCard existing = await _flashCardRepository.GetByIdAsync(id);
+            bool deleted = existing != null && existing.IsOwnedBy(userId) && await _flashCardRepository.DeleteAsync(id);
             if (deleted)
             {
                 return new PrimitiveBaseResponse<bool>(ResultCodeEnum.Success, true, $"FlashCard with id : {id} deleted successfully ");
@@ -105,21 +103,16 @@ namespace StudyfiedBackend.Controllers.FlashCards
             return new PrimitiveBaseResponse<bool>(ResultCodeEnum.NotFound, false, $"FlashCard not deleted");
         }
 
-        public async Task<PrimitiveBaseResponse<bool>> batchDeleteFlashCards(string[] ids)
+        public async Task<PrimitiveBaseResponse<bool>> batchDeleteFlashCards(string[] ids, string userId)
         {
-           bool deleted = await _flashCardRepository.BatchDelete(ids);
+            var existing = await _flashCardRepository.GetDocumentsByIdsAsync(ids);
+            bool deleted = existing.All(item => item.IsOwnedBy(userId)) && await _flashCardRepository.BatchDelete(ids);
             if (deleted)
             {
                 return new PrimitiveBaseResponse<bool>(ResultCodeEnum.Success, true, $"FlashCards with ids : {ids} deleted successfully ");
             }
             return new PrimitiveBaseResponse<bool>(ResultCodeEnum.NotFound, false, $"FlashCards not deleted");    
         }   
-        public async Task<BaseResponse<List<FlashCard>>> getAllFlashCards()
-        {
-            List<FlashCard> flashCards = (await _flashCardRepository.GetAllAsync()).ToList();
-            return new BaseResponse<List<FlashCard>>(ResultCodeEnum.Success, flashCards, "flashcards fetched!");
-        }
-
         public async Task<BaseResponse<List<FlashCard>>> getFlashCardsByUserId(string userId)
         {
 

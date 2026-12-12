@@ -74,8 +74,9 @@ namespace StudyfiedBackend.Controllers.Quize
         }
 
 
-        public async Task<PrimitiveBaseResponse<bool>> persistQuiz(Quiz quizWithUserId)
+        public async Task<PrimitiveBaseResponse<bool>> persistQuiz(Quiz quizWithUserId, string userId)
         {
+            quizWithUserId.userId = userId;
             if (quizWithUserId == null)
             {
                 return new PrimitiveBaseResponse<bool>(ResultCodeEnum.BadRequest, false);
@@ -85,7 +86,7 @@ namespace StudyfiedBackend.Controllers.Quize
             return new PrimitiveBaseResponse<bool>(ResultCodeEnum.Success, true, "Succesfully added Quiz");
         }
 
-        public async Task<BaseResponse<Quiz>> getExistingQuiz(string id)
+        public async Task<BaseResponse<Quiz>> getExistingQuiz(string id, string userId)
         {
             if (id == null || id == "")
             {
@@ -93,7 +94,7 @@ namespace StudyfiedBackend.Controllers.Quize
             }
 
             Quiz quiz = await _quizRepository.GetByIdAsync(id);
-            if (quiz == null)
+            if (quiz == null || !quiz.IsOwnedBy(userId))
             {
                 return new BaseResponse<Quiz>(ResultCodeEnum.NotFound, null);
             }
@@ -101,9 +102,9 @@ namespace StudyfiedBackend.Controllers.Quize
             return new BaseResponse<Quiz>(ResultCodeEnum.Success, quiz, "Succesfully fetched Quiz");
         }
 
-        public async Task<BaseResponse<List<Quiz>>> getBatchExistingQuiz(string[] id)
+        public async Task<BaseResponse<List<Quiz>>> getBatchExistingQuiz(string[] id, string userId)
         {
-            List<Quiz> quizzes = (await _quizRepository.GetDocumentsByIdsAsync(id)).ToList();
+            List<Quiz> quizzes = (await _quizRepository.GetDocumentsByIdsAsync(id)).Where(item => item.IsOwnedBy(userId)).ToList();
             if (quizzes == null)
             {
                 return new BaseResponse<List<Quiz>>(ResultCodeEnum.Failed, null,"failed to fetch quizzes");
@@ -112,13 +113,18 @@ namespace StudyfiedBackend.Controllers.Quize
             return new BaseResponse<List<Quiz>>(ResultCodeEnum.Success, quizzes, "Succesfully fetched Quizzes");
         }   
 
-        public async Task<PrimitiveBaseResponse<bool>> updateQuiz(Quiz updatedQuiz)
+        public async Task<PrimitiveBaseResponse<bool>> updateQuiz(Quiz updatedQuiz, string userId)
         {
             if (updatedQuiz == null || string.IsNullOrEmpty(updatedQuiz.Id))
             {
                 return new PrimitiveBaseResponse<bool>(ResultCodeEnum.BadRequest, false, "Quiz not found");
             }
-
+            Quiz existing = await _quizRepository.GetByIdAsync(updatedQuiz.Id);
+            if (existing == null || !existing.IsOwnedBy(userId))
+            {
+                return new PrimitiveBaseResponse<bool>(ResultCodeEnum.NotFound, false, "Quiz not found");
+            }
+            updatedQuiz.userId = userId;
             bool updated = await _quizRepository.UpdateAsync(updatedQuiz.Id, updatedQuiz);
             if (updated)
             {
@@ -127,9 +133,10 @@ namespace StudyfiedBackend.Controllers.Quize
             return new PrimitiveBaseResponse<bool>(ResultCodeEnum.Failed, false, $"Quiz not updated for user {updatedQuiz.userId}");
         }
 
-        public async Task<PrimitiveBaseResponse<bool>> deleteQuiz(string id)
+        public async Task<PrimitiveBaseResponse<bool>> deleteQuiz(string id, string userId)
         {
-            bool deleted = await _quizRepository.DeleteAsync(id);
+            Quiz existing = await _quizRepository.GetByIdAsync(id);
+            bool deleted = existing != null && existing.IsOwnedBy(userId) && await _quizRepository.DeleteAsync(id);
             if (deleted)
             {
                 return new PrimitiveBaseResponse<bool>(ResultCodeEnum.Success, true, $"Quiz with id : {id} deleted successfully ");
@@ -137,25 +144,15 @@ namespace StudyfiedBackend.Controllers.Quize
             return new PrimitiveBaseResponse<bool>(ResultCodeEnum.NotFound, false, $"Quiz not deleted");
         }
 
-        public async Task<PrimitiveBaseResponse<bool>> deleteBatchQuiz(string[] id)
+        public async Task<PrimitiveBaseResponse<bool>> deleteBatchQuiz(string[] id, string userId)
         {
-            bool deleted = await _quizRepository.BatchDelete(id);
+            var existing = await _quizRepository.GetDocumentsByIdsAsync(id);
+            bool deleted = existing.All(item => item.IsOwnedBy(userId)) && await _quizRepository.BatchDelete(id);
             if (deleted)
             {
                 return new PrimitiveBaseResponse<bool>(ResultCodeEnum.Success, true, $"Quizzes with ids : {id} deleted successfully ");
             }
             return new PrimitiveBaseResponse<bool>(ResultCodeEnum.NotFound, false, $"Quizzes not deleted");
-        }
-
-        public async Task<BaseResponse<List<Quiz>>> getAllQuizzes()
-        {
-            List<Quiz> quizzes = (await _quizRepository.GetAllAsync()).ToList();
-            if (quizzes == null)
-            {
-                return new BaseResponse<List<Quiz>>(ResultCodeEnum.Failed, null, "failed to fetch quizzes");
-            }
-
-            return new BaseResponse<List<Quiz>>(ResultCodeEnum.Success, quizzes, "Succesfully fetched Quizzes");
         }
 
         public async Task<BaseResponse<List<Quiz>>> getQuizzesByUserId(string userId)

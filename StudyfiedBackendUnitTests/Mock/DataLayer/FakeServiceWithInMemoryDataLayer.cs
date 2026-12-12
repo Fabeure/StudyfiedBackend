@@ -10,6 +10,7 @@ using StudyfiedBackend.DataLayer;
 using System.Diagnostics;
 using System.IdentityModel.Tokens.Jwt;
 using System.Net.Http.Headers;
+using System.Security.Claims;
 using System.Text;
 
 namespace StudyfiedBackendUnitTests.Mock.DataLayer
@@ -22,6 +23,7 @@ namespace StudyfiedBackendUnitTests.Mock.DataLayer
         public IMongoDatabase Database { get; }
 
         public HttpClient FakeHttpClient { get; }
+        public string JwtKey { get; }
 
         public FakeServiceWithInMemoryDataLayer()
         {
@@ -43,17 +45,18 @@ namespace StudyfiedBackendUnitTests.Mock.DataLayer
                         services.AddSingleton<IMongoContext>((_) => fakeContext);
                     });
                 });
-            FakeHttpClient = CreateClient(_appFactory.Services.GetRequiredService<IConfiguration>()["jwt_key"]);
+            JwtKey = _appFactory.Services.GetRequiredService<IConfiguration>()["jwt_key"]!;
+            FakeHttpClient = CreateClient(JwtKey);
         }
 
         // Signs a token with the given key, so requests go through the real JWT validation.
-        public HttpClient CreateClient(string? signingKey)
+        public HttpClient CreateClient(string? signingKey, string userId = "test-user")
         {
             var client = _appFactory.CreateClient();
             if (signingKey != null)
             {
                 var credentials = new SigningCredentials(new SymmetricSecurityKey(Encoding.UTF8.GetBytes(signingKey)), SecurityAlgorithms.HmacSha256);
-                var token = new JwtSecurityToken(expires: DateTime.UtcNow.AddHours(1), signingCredentials: credentials);
+                var token = new JwtSecurityToken(claims: new[] { new Claim(ClaimTypes.NameIdentifier, userId) }, expires: DateTime.UtcNow.AddHours(1), signingCredentials: credentials);
                 client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", new JwtSecurityTokenHandler().WriteToken(token));
             }
             return client;
