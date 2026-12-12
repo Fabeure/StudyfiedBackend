@@ -4,7 +4,7 @@ using StudyfiedBackend.BaseResponse;
 
 namespace StudyfiedBackend.Controllers.ChatBot
 {
-    [Route("api/[controller]")]
+    [Route("api/v1/chatbot")]
     [ApiController]
     public class ChatBotController
     {
@@ -16,7 +16,7 @@ namespace StudyfiedBackend.Controllers.ChatBot
         }
 
         [Authorize]
-        [HttpGet("generateResponse")]
+        [HttpPost("replies")]
         public Task<BaseResponse<string>> generateResponse(string conversation)
         {
             return _chatBotService.getChatResponse(conversation);

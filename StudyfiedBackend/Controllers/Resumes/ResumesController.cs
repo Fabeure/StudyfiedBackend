@@ -9,7 +9,7 @@ using System;
 namespace StudyfiedBackend.Controllers.Resumes
 {
     [Authorize]
-    [Route("api/[controller]")]
+    [Route("api/v1/resumes")]
     [ApiController]
     public class ResumesController : ControllerBase
     {
@@ -21,50 +21,45 @@ namespace StudyfiedBackend.Controllers.Resumes
             this.resumesService = resumesService;
         }
 
-        [HttpPost("getResume")]
+        [HttpPost("generate")]
         public Task<BaseResponse<Resume>> get(string[] encodedImages)
         {
             return resumesService.getResume(encodedImages);
         }
 
-        [HttpPost("persistResume")]
+        [HttpPost]
         public Task<PrimitiveBaseResponse<bool>> persistResume(Resume resumeWithUserId)
         {
             return resumesService.persistResume(resumeWithUserId, UserId);
         }
 
-        [HttpGet("getExistingResume")]
+        [HttpGet("{id}")]
         public Task<BaseResponse<Resume>> getExistingResume(string id)
         {
             return resumesService.getExistingResume(id, UserId);
         }
 
-        [HttpGet("getBatchExistingResume")]
-        public Task<BaseResponse<List<Resume>>> getBatchExistingResume(string[] id)
+        [HttpGet]
+        public Task<BaseResponse<List<Resume>>> getResumes([FromQuery] string[] id)
         {
-            return resumesService.getBatchExistingResume(id, UserId);
+            return id.Length == 0 ? resumesService.getResumesByUserId(UserId) : resumesService.getBatchExistingResume(id, UserId);
         }
 
-        [HttpGet("getResumesByUserId")]
-        public Task<BaseResponse<List<Resume>>> getResumesByUserId()
+        [HttpPut("{id}")]
+        public Task<PrimitiveBaseResponse<bool>> updateResume(string id, Resume resume)
         {
-            return resumesService.getResumesByUserId(UserId);
-        }
-
-        [HttpPut("updateResume")]
-        public Task<PrimitiveBaseResponse<bool>> updateResume(Resume resume)
-        {
+            resume.Id = id;
             return resumesService.updateResume(resume, UserId);
         }
 
-        [HttpDelete("deleteResume")]
+        [HttpDelete("{id}")]
         public Task<PrimitiveBaseResponse<bool>> deleteResume(string id)
         {
             return resumesService.deleteResume(id, UserId);
         }
 
-        [HttpDelete("deleteBatchResume")]
-        public Task<PrimitiveBaseResponse<bool>> deleteBatchResume(string[] id)
+        [HttpDelete]
+        public Task<PrimitiveBaseResponse<bool>> deleteBatchResume([FromQuery] string[] id)
         {
             return resumesService.deleteBatchResume(id, UserId);
         }

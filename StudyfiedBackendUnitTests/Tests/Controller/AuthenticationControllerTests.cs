@@ -22,7 +22,7 @@ namespace StudyfiedBackendUnitTests.Tests.Controller
         {
             var client = fakeClientWithInMemoryDataLayer.CreateClient(signingKey);
 
-            var response = await client.PostAsync($"{URLEnums.FLASHCARDS}/generateFlashCard?topic=history&numberOfFlashCards=1", null);
+            var response = await client.PostAsync($"{URLEnums.FLASHCARDS}/generate?topic=history&numberOfFlashCards=1", null);
 
             response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
         }

@@ -11,7 +11,7 @@ namespace StudyfiedBackendUnitTests.Helpers.ServiceInterfaces.FlashCards
 
         public async Task<Quiz> generateQuiz(string topic, string difficulty, int numberOfQuestion)
         {
-            var url = $"{URLEnums.QUIZ}/getQuiz?{nameof(topic)}={topic}&{nameof(difficulty)}={difficulty}&{nameof(numberOfQuestion)}={numberOfQuestion}";
+            var url = $"{URLEnums.QUIZ}/generate?{nameof(topic)}={topic}&{nameof(difficulty)}={difficulty}&{nameof(numberOfQuestion)}={numberOfQuestion}";
 
             var response = await _httpClient.PostAsync(url, null);
 

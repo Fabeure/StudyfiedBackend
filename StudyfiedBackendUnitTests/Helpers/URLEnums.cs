@@ -8,7 +8,7 @@ namespace StudyfiedBackendUnitTests.Helpers
 {
     public static class URLEnums
     {
-        public static string FLASHCARDS = "api/FlashCards";
-        public static string QUIZ = "api/Quiz";
+        public static string FLASHCARDS = "api/v1/flashcards";
+        public static string QUIZ = "api/v1/quizzes";
     }
 }
