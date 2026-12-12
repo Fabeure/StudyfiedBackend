@@ -92,19 +92,6 @@ namespace StudyfiedBackend.Controllers.Quize
                 "option and actual validity DO NOT FORMAT THE RESPONSE IN ANY OTHER WAY, " +
                 "DO NOT WRITE THE WORD OPTION OR VALIDITY FOR ME");
         }
-
-        public static bool isValidQuestions(List<Question> questions, int numberOfQuestions)
-        {
-            bool isValidNumberOfQuestions = questions.Count() == numberOfQuestions;
-            bool isValidQuestions = questions.All(question => !string.IsNullOrEmpty(question.content));
-
-            return isValidNumberOfQuestions && isValidQuestions;
-        }
-
-        public static bool isValidAnswers(List<Answer> answers)
-        {
-            return answers.All(answer => !string.IsNullOrEmpty(answer.content) && (answer.status == true || answer.status == false));
-        }
     }
 
 }

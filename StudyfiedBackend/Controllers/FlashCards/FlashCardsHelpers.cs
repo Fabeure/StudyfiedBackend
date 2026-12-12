@@ -52,11 +52,5 @@ namespace StudyfiedBackend.Controllers.FlashCards
             FlashCard flashCard = new FlashCard(items);
             return flashCard;
         }
-
-        public static bool validateFlashCardResult(FlashCard flashCard, int numberOfFlashCards)
-        {
-            return (flashCard.items.Count() == numberOfFlashCards
-                && flashCard.items.All(pair => pair.Value != "" && pair.Key != ""));
-        }
     }
 }

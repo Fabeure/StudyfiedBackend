@@ -21,27 +21,25 @@ namespace StudyfiedBackend.Controllers.Quize
 
         public async Task<BaseResponse<Quiz>> getQuiz(string topic, string difficulty, int numberOfQuestions)
         {
+            Quiz quiz;
             try
             {
-                if (topic == null || topic == "")
-                {
-                    return new BaseResponse<Quiz>(ResultCodeEnum.BadRequest, null, "Please enter a valid topic");
-                }
+                quiz = new Quiz(topic, difficulty, numberOfQuestions);
+            }
+            catch (ArgumentException ex)
+            {
+                return new BaseResponse<Quiz>(ResultCodeEnum.BadRequest, null, ex.Message);
+            }
 
-                if (numberOfQuestions > 4 || numberOfQuestions == 0)
-                {
-                    return new BaseResponse<Quiz>(ResultCodeEnum.BadRequest, null, "Please enter a valid amount of questions: no more than 8");
-                }
-
-                Quiz quiz = new Quiz(topic, difficulty, numberOfQuestions);
-
+            try
+            {
                 List<Question> questions = new List<Question>();
                 var isValidQuestions = false;
 
                 for (int attempt = 1; attempt <= GenericGeminiClient.MaxAttempts && !isValidQuestions; attempt++)
                 {
                     questions = await QuizHelper.GenerateQuestion(topic, difficulty, numberOfQuestions, _geminiClient);
-                    isValidQuestions = QuizHelper.isValidQuestions(questions: questions, numberOfQuestions: numberOfQuestions);
+                    isValidQuestions = quiz.IsValidQuestions(questions);
                 }
                 if (!isValidQuestions)
                 {
@@ -56,13 +54,13 @@ namespace StudyfiedBackend.Controllers.Quize
                     for (int attempt = 1; attempt <= GenericGeminiClient.MaxAttempts && !isValidAnswers; attempt++)
                     {
                         answers = await QuizHelper.GenerateResponses(question, _geminiClient);
-                        isValidAnswers = QuizHelper.isValidAnswers(answers: answers);
+                        isValidAnswers = Quiz.IsValidAnswers(answers);
                     }
                     if (!isValidAnswers)
                     {
                         return new BaseResponse<Quiz>(ResultCodeEnum.Failed, null, "Could not generate the answers, please try again.");
                     }
-                    quiz.questionAnswerPairs.Add(question.content, answers);
+                    quiz.AddQuestion(question.content, answers);
                 }
                 return new BaseResponse<Quiz>(ResultCodeEnum.Success, quiz, "Successfully generated quiz");
             }

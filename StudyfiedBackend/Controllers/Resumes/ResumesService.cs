@@ -65,7 +65,7 @@ namespace StudyfiedBackend.Controllers.Resumes
                     }
                 }
 
-                if (ResumesHelpers.validateResumeObject(resumeResult, encodedImages.Count()))
+                if (resumeResult.IsCompleteFor(encodedImages.Count()))
                 {
                     return new BaseResponse<Resume>(ResultCodeEnum.Success, resumeResult, "Succesfully fetched Resume");
                 }

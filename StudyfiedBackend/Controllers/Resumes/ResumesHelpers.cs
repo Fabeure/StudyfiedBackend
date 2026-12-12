@@ -19,14 +19,6 @@ namespace StudyfiedBackend.Controllers.Resumes
             resume.ResumeContents.Add(resumeContent);
         }
 
-        public static bool validateResumeObject(Resume resume, int numberOfPages)
-        {
-            return resume != null
-                && numberOfPages > 0
-                && resume.ResumeContents.Count == numberOfPages
-                && resume.ResumeContents.All(pageResume => pageResume != null && pageResume != "");
-        }
-
         public static PdfDocument getPdfFromString64(string encodedPdf) {
 
             MemoryStream ms = new MemoryStream(Convert.FromBase64String(encodedPdf));
