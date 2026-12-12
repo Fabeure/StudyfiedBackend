@@ -22,18 +22,18 @@ namespace StudyfiedBackendUnitTests.Helpers.ServiceInterfaces.FlashCards
             throw new NotImplementedException();
         }
 
-        public List<FlashCard> getAllFlashCards()
+        public async Task<List<FlashCard>> getAllFlashCards()
         {
             var url = $"{URLEnums.FLASHCARDS}/getAllFlashCards";
-            var response = _httpClient.GetAsync(url).Result;
+            var response = await _httpClient.GetAsync(url);
 
-            BaseResponse<List<FlashCard>>? deserializedResponse = response.Content.ReadFromJsonAsync<BaseResponse<List<FlashCard>>>().Result;
+            BaseResponse<List<FlashCard>>? deserializedResponse = await response.Content.ReadFromJsonAsync<BaseResponse<List<FlashCard>>>();
 
             if (deserializedResponse == null || deserializedResponse.ResultItem == null) { throw new Exception(message: "Error deserializing response. Please check your return type"); }
             return deserializedResponse.ResultItem;
         }
 
-        public bool? updateFlashCard(FlashCard flashCardToUpdate)
+        public async Task<bool?> updateFlashCard(FlashCard flashCardToUpdate)
         {
             var url = $"{URLEnums.FLASHCARDS}/updateFlashCard";
 
@@ -41,38 +41,38 @@ namespace StudyfiedBackendUnitTests.Helpers.ServiceInterfaces.FlashCards
             var jsonContent = JsonConvert.SerializeObject(flashCardToUpdate);
             var stringContent = new StringContent(jsonContent, Encoding.UTF8, "application/json");
 
-            var response = _httpClient.PutAsync(url, stringContent).Result;
-            PrimitiveBaseResponse<bool>? deserializedResponse = response.Content.ReadFromJsonAsync<PrimitiveBaseResponse<bool>>().Result;
+            var response = await _httpClient.PutAsync(url, stringContent);
+            PrimitiveBaseResponse<bool>? deserializedResponse = await response.Content.ReadFromJsonAsync<PrimitiveBaseResponse<bool>>();
 
             if (deserializedResponse == null) { throw new Exception(message: "Error deserializing response. Please check your return type"); }
             return deserializedResponse.ResultItem;
         }
 
-        public FlashCard? getFlashCardById(string id)
+        public async Task<FlashCard?> getFlashCardById(string id)
         {
             var url = $"{URLEnums.FLASHCARDS}/getFlashCardById?{nameof(id)}={id}";
 
-            var response = _httpClient.GetAsync(url).Result;
+            var response = await _httpClient.GetAsync(url);
 
-            BaseResponse<FlashCard>? deserializedResponse = response.Content.ReadFromJsonAsync<BaseResponse<FlashCard>>().Result;
+            BaseResponse<FlashCard>? deserializedResponse = await response.Content.ReadFromJsonAsync<BaseResponse<FlashCard>>();
 
             if (deserializedResponse == null || deserializedResponse.ResultItem == null) { throw new Exception(message: "Error deserializing response. Please check your return type"); }
             return deserializedResponse.ResultItem;
         }
 
-        public FlashCard generateFlashCard(string topic, int numberOfFlashCards)
+        public async Task<FlashCard> generateFlashCard(string topic, int numberOfFlashCards)
         {
             var url = $"{URLEnums.FLASHCARDS}/generateFlashCard?{nameof(topic)}={topic}&{nameof(numberOfFlashCards)}={numberOfFlashCards}";
 
-            var response = _httpClient.PostAsync(url, null).Result;
+            var response = await _httpClient.PostAsync(url, null);
 
-            BaseResponse<FlashCard>? deserializedResponse = response.Content.ReadFromJsonAsync<BaseResponse<FlashCard>>().Result;
+            BaseResponse<FlashCard>? deserializedResponse = await response.Content.ReadFromJsonAsync<BaseResponse<FlashCard>>();
 
             if (deserializedResponse == null || deserializedResponse.ResultItem == null) { throw new Exception(message: "Error deserializing response. Please check your return type"); }
             return deserializedResponse.ResultItem;
         }
 
-        public bool? persistFlashCard(FlashCard flashCardWithUserId)
+        public async Task<bool?> persistFlashCard(FlashCard flashCardWithUserId)
         {
             var url = $"{URLEnums.FLASHCARDS}/persistFlashCard";
 
@@ -80,25 +80,25 @@ namespace StudyfiedBackendUnitTests.Helpers.ServiceInterfaces.FlashCards
             var jsonContent = JsonConvert.SerializeObject(flashCardWithUserId);
             var stringContent = new StringContent(jsonContent, Encoding.UTF8, "application/json");
 
-            var response = _httpClient.PostAsync(url, stringContent).Result;
-            PrimitiveBaseResponse<bool>? deserializedResponse = response.Content.ReadFromJsonAsync<PrimitiveBaseResponse<bool>>().Result;
+            var response = await _httpClient.PostAsync(url, stringContent);
+            PrimitiveBaseResponse<bool>? deserializedResponse = await response.Content.ReadFromJsonAsync<PrimitiveBaseResponse<bool>>();
 
             if (deserializedResponse == null) { throw new Exception(message: "Error deserializing response. Please check your return type"); }
             return deserializedResponse.ResultItem;
         }
 
-        public bool? deleteFlashCard(string id)
+        public async Task<bool?> deleteFlashCard(string id)
         {
             var url = $"{URLEnums.FLASHCARDS}/deleteFlashCard?{nameof(id)}={id}";
-            var response = _httpClient.DeleteAsync(url).Result;
+            var response = await _httpClient.DeleteAsync(url);
 
-            PrimitiveBaseResponse<bool>? deserializedResponse = response.Content.ReadFromJsonAsync<PrimitiveBaseResponse<bool>>().Result;
+            PrimitiveBaseResponse<bool>? deserializedResponse = await response.Content.ReadFromJsonAsync<PrimitiveBaseResponse<bool>>();
 
             if (deserializedResponse == null) { throw new Exception(message: "Error deserializing response. Please check your return type"); }
             return deserializedResponse.ResultItem;
         }
 
-        public bool? batchDeleteFlashCards(IEnumerable<string> ids)
+        public async Task<bool?> batchDeleteFlashCards(IEnumerable<string> ids)
         {
             var url = $"{URLEnums.FLASHCARDS}/batchDeleteFlashCards";
 
@@ -107,9 +107,9 @@ namespace StudyfiedBackendUnitTests.Helpers.ServiceInterfaces.FlashCards
             var stringContent = new StringContent(jsonContent, Encoding.UTF8, "application/json");
 
 
-            var response = _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Delete, url) { Content = stringContent }).Result;
+            var response = await _httpClient.SendAsync(new HttpRequestMessage(HttpMethod.Delete, url) { Content = stringContent });
 
-            PrimitiveBaseResponse<bool>? deserializedResponse = response.Content.ReadFromJsonAsync<PrimitiveBaseResponse<bool>>().Result;
+            PrimitiveBaseResponse<bool>? deserializedResponse = await response.Content.ReadFromJsonAsync<PrimitiveBaseResponse<bool>>();
 
             if (deserializedResponse == null) { throw new Exception(message: "Error deserializing response. Please check your return type"); }
             return deserializedResponse.ResultItem;
