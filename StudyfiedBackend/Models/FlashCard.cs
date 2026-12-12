@@ -26,6 +26,11 @@ namespace StudyfiedBackend.Models
             return this.userId != "NA";
         }
 
+        public bool IsOwnedBy(string userId)
+        {
+            return this.userId == userId;
+        }
+
         public bool IsValid(int expectedCount)
         {
             return items.Count == expectedCount && items.All(pair => pair.Key != "" && pair.Value != "");

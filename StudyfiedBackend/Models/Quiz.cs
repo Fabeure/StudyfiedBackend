@@ -66,6 +66,11 @@ namespace StudyfiedBackend.Models
         {
             return this.userId != "NA";
         }
+
+        public bool IsOwnedBy(string userId)
+        {
+            return this.userId == userId;
+        }
     }
 
 }

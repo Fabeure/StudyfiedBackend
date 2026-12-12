@@ -29,6 +29,11 @@ namespace StudyfiedBackend.Models
             return this.UserId != "NA";
         }   
 
+        public bool IsOwnedBy(string userId)
+        {
+            return this.UserId == userId;
+        }
+
         public bool IsCompleteFor(int numberOfPages)
         {
             return numberOfPages > 0

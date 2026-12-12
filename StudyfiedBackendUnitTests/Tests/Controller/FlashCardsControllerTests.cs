@@ -33,7 +33,7 @@ namespace StudyfiedBackendUnitTests.Tests.Controller
 
             // Step 2: Act - Insert the flash card and retrieve all flash cards
             await service.persistFlashCard(flashCardWithUserId: flashCard);
-            List<FlashCard> flashcards = await service.getAllFlashCards();
+            List<FlashCard> flashcards = await service.getMyFlashCards();
 
             // Step 3: Assert - Verify the flash card is inserted and retrieved correctly
             flashcards.Should().NotBeEmpty();
@@ -73,13 +73,13 @@ namespace StudyfiedBackendUnitTests.Tests.Controller
             int numberOfFlashCards = 3;
             FlashCard flashCard = await service.generateFlashCard(topic, numberOfFlashCards);
             await service.persistFlashCard(flashCard);
-            FlashCard addedFlashCard = (await service.getAllFlashCards()).First();
+            FlashCard addedFlashCard = (await service.getMyFlashCards()).First();
 
             // Step 2: Act - Delete the flash card
             bool? result = await service.deleteFlashCard(addedFlashCard.Id);
 
             // Step 3: Assert - Verify the flash card is deleted
-            (await service.getAllFlashCards()).Should().BeEmpty();
+            (await service.getMyFlashCards()).Should().BeEmpty();
             result.Should().BeTrue();
         }
 
@@ -95,14 +95,14 @@ namespace StudyfiedBackendUnitTests.Tests.Controller
                 FlashCard flashCard = await service.generateFlashCard(topic, numberOfFlashCards);
                 await service.persistFlashCard(flashCard);
             }
-            List<FlashCard> addedFlashCards = await service.getAllFlashCards();
+            List<FlashCard> addedFlashCards = await service.getMyFlashCards();
             List<string> ids = addedFlashCards.Select(flashcard => flashcard.Id).ToList();
 
             // Step 2: Act - Batch delete the flash cards
             bool result = (await service.batchDeleteFlashCards(ids)).Value;
 
             // Step 3: Assert - Verify all flash cards are deleted
-            (await service.getAllFlashCards()).Should().BeEmpty();
+            (await service.getMyFlashCards()).Should().BeEmpty();
         }
 
         [Fact]
@@ -114,15 +114,27 @@ namespace StudyfiedBackendUnitTests.Tests.Controller
             int numberOfFlashCards = 3;
             FlashCard flashCard = await service.generateFlashCard(topic, numberOfFlashCards);
             await service.persistFlashCard(flashCard);
-            FlashCard addedFlashCard = (await service.getAllFlashCards()).First();
+            FlashCard addedFlashCard = (await service.getMyFlashCards()).First();
 
             // Step 2: Act - Update the flash card
-            addedFlashCard.userId = "this is a test";
+            addedFlashCard.items["new question"] = "new answer";
             await service.updateFlashCard(flashCardToUpdate: addedFlashCard);
 
             // Step 3: Assert - Verify the flash card is updated correctly
-            FlashCard updatedFlashCard = (await service.getAllFlashCards()).First();
-            updatedFlashCard.userId.Should().Be(addedFlashCard.userId);
+            FlashCard updatedFlashCard = (await service.getMyFlashCards()).First();
+            updatedFlashCard.items.Should().ContainKey("new question");
+        }
+
+        [Fact]
+        public async Task OtherUserCannotReadOrDeleteMyFlashCard()
+        {
+            await service.persistFlashCard(new FlashCard(new Dictionary<string, string> { { "question", "answer" } }));
+            FlashCard myFlashCard = (await service.getMyFlashCards()).First();
+            var otherUser = fakeClientWithInMemoryDataLayer.CreateClient(fakeClientWithInMemoryDataLayer.JwtKey, userId: "someone-else");
+
+            (await otherUser.GetAsync($"{URLEnums.FLASHCARDS}/getFlashCardById?id={myFlashCard.Id}")).StatusCode.Should().Be(HttpStatusCode.NotFound);
+            (await otherUser.DeleteAsync($"{URLEnums.FLASHCARDS}/deleteFlashCard?id={myFlashCard.Id}")).StatusCode.Should().Be(HttpStatusCode.NotFound);
+            (await service.getMyFlashCards()).Should().ContainSingle();
         }
 
         [Fact]
