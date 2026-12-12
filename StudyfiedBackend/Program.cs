@@ -9,6 +9,7 @@ using MongoDB.Bson.Serialization.Serializers;
 using StudyfiedBackend.Controllers.FlashCards;
 using StudyfiedBackend.Controllers.Resumes;
 using StudyfiedBackend.Controllers.Quize;
+using StudyfiedBackend.BaseResponse;
 using StudyfiedBackend.DataLayer;
 using StudyfiedBackend.Models;
 using System.Text;
@@ -126,7 +127,7 @@ builder.Services.AddCors(options =>
     .AllowAnyMethod()
     .AllowCredentials()));
 
-builder.Services.AddControllers();
+builder.Services.AddControllers(options => options.Filters.Add<ResultCodeStatusFilter>());
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {

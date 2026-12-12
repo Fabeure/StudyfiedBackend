@@ -22,7 +22,7 @@ namespace StudyfiedBackend.Controllers.FlashCards
         {
             if (topic == null || topic == "")
             {
-                return new BaseResponse<FlashCard>(ResultCodeEnum.Failed, null);
+                return new BaseResponse<FlashCard>(ResultCodeEnum.BadRequest, null);
             }
 
             topic = FlashCardsHelpers.insertNumberOfFlashCardsToTopic(topic, numberOfFlashcards);
@@ -67,7 +67,7 @@ namespace StudyfiedBackend.Controllers.FlashCards
             {
                 return new BaseResponse<FlashCard>(ResultCodeEnum.Success, flashCard, $"Succesfully fetched flash card {flashCard.Id}");
             }
-            return new BaseResponse<FlashCard>(ResultCodeEnum.Failed, null, $"No flash card with id {id} found");
+            return new BaseResponse<FlashCard>(ResultCodeEnum.NotFound, null, $"No flash card with id {id} found");
         }
 
         public async Task<BaseResponse<List<FlashCard>>> getBatchFlashCardsByIds(string[] ids)
@@ -84,7 +84,7 @@ namespace StudyfiedBackend.Controllers.FlashCards
         {
             if (updatedFlashCard == null || string.IsNullOrEmpty(updatedFlashCard.Id))
             {
-                return new PrimitiveBaseResponse<bool>(ResultCodeEnum.Failed, false, "FlashCard not found");
+                return new PrimitiveBaseResponse<bool>(ResultCodeEnum.BadRequest, false, "FlashCard not found");
             }
             bool updated = await _flashCardRepository.UpdateAsync(updatedFlashCard.Id, updatedFlashCard);
             if (updated)
@@ -101,7 +101,7 @@ namespace StudyfiedBackend.Controllers.FlashCards
             {
                 return new PrimitiveBaseResponse<bool>(ResultCodeEnum.Success, true, $"FlashCard with id : {id} deleted successfully ");
             }
-            return new PrimitiveBaseResponse<bool>(ResultCodeEnum.Failed, false, $"FlashCard not deleted");
+            return new PrimitiveBaseResponse<bool>(ResultCodeEnum.NotFound, false, $"FlashCard not deleted");
         }
 
         public async Task<PrimitiveBaseResponse<bool>> batchDeleteFlashCards(string[] ids)
@@ -111,7 +111,7 @@ namespace StudyfiedBackend.Controllers.FlashCards
             {
                 return new PrimitiveBaseResponse<bool>(ResultCodeEnum.Success, true, $"FlashCards with ids : {ids} deleted successfully ");
             }
-            return new PrimitiveBaseResponse<bool>(ResultCodeEnum.Failed, false, $"FlashCards not deleted");    
+            return new PrimitiveBaseResponse<bool>(ResultCodeEnum.NotFound, false, $"FlashCards not deleted");    
         }   
         public async Task<BaseResponse<List<FlashCard>>> getAllFlashCards()
         {

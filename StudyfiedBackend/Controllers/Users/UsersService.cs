@@ -21,7 +21,7 @@ namespace StudyfiedBackend.Controllers.Users
             {
                 return new BaseResponse<ApplicationUser>(ResultCodeEnum.Success, user, $"Succesfully fetched user {user.Id}");
             }
-            return new BaseResponse<ApplicationUser>(ResultCodeEnum.Failed, null, $"No user with id {id} found");
+            return new BaseResponse<ApplicationUser>(ResultCodeEnum.NotFound, null, $"No user with id {id} found");
         }
     }
 }

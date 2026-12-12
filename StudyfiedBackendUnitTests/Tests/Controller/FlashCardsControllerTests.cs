@@ -1,8 +1,10 @@
 ﻿using FluentAssertions;
 using StudyfiedBackend.Models;
+using StudyfiedBackendUnitTests.Helpers;
 using StudyfiedBackendUnitTests.Helpers.ServiceInterfaces.FlashCards;
 using StudyfiedBackendUnitTests.Mock.DataLayer;
 using System.Diagnostics;
+using System.Net;
 
 namespace StudyfiedBackendUnitTests.Tests.Controller
 {
@@ -121,6 +123,14 @@ namespace StudyfiedBackendUnitTests.Tests.Controller
             // Step 3: Assert - Verify the flash card is updated correctly
             FlashCard updatedFlashCard = service.getAllFlashCards().First();
             updatedFlashCard.userId.Should().Be(addedFlashCard.userId);
+        }
+
+        [Fact]
+        public async Task GetUnknownFlashCardReturnsNotFound()
+        {
+            var response = await fakeClientWithInMemoryDataLayer.FakeHttpClient.GetAsync($"{URLEnums.FLASHCARDS}/getFlashCardById?id=000000000000000000000000");
+
+            response.StatusCode.Should().Be(HttpStatusCode.NotFound);
         }
 
         public void Dispose() => fakeClientWithInMemoryDataLayer.ResetDatabase();

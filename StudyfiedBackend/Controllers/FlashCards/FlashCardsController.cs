@@ -49,19 +49,19 @@ namespace StudyfiedBackend.Controllers.FlashCards
             return flashCardsService.getAllFlashCards();
         }
 
-        [HttpPost("updateFlashCard")]
+        [HttpPut("updateFlashCard")]
         public Task<PrimitiveBaseResponse<bool>> updateFlashCard(FlashCard flashCard)
         {
             return flashCardsService.updateFlashCard(flashCard);
         }
 
-        [HttpPost("deleteFlashCard")]
+        [HttpDelete("deleteFlashCard")]
         public Task<PrimitiveBaseResponse<bool>> deleteFlashCard(string id)
         {
             return flashCardsService.deleteFlashCard(id);
         }
 
-        [HttpPost("batchDeleteFlashCards")]
+        [HttpDelete("batchDeleteFlashCards")]
         public Task<PrimitiveBaseResponse<bool>> batchDeleteFlashCards(string[] ids)
         {
             return flashCardsService.batchDeleteFlashCards(ids);
