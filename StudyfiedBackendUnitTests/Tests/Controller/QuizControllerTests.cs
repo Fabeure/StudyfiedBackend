@@ -32,9 +32,6 @@ namespace StudyfiedBackendUnitTests.Tests.Controller
             // Step 3: Assert - Verify each generated flash card
             quiz.Should().NotBeNull();
         }
-        public void Dispose()
-        {
-            fakeClientWithInMemoryDataLayer.Dispose();
-        }
+        public void Dispose() => fakeClientWithInMemoryDataLayer.ResetDatabase();
     }
 }

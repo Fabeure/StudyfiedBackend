@@ -11,10 +11,6 @@ namespace StudyfiedBackendUnitTests.Mock.DataLayer
 {
     public class FakeServiceWithInMemoryDataLayer : IDisposable
     {
-
-        // THIS HAS TO STAY UP TO DATE WITH THE TOTAL NUMBER OF TESTS TO RUN
-        // OR THE MONGO RUNNER WON'T PROPERLY DISPOSE (WILL KEEP RUNNING IN THE BACKGROUND)
-        public static int totalTests = 5;
         private readonly WebApplicationFactory<Program> _appFactory;
         public MongoDbRunner Runner { get; }
         public MongoClient Client { get; }
@@ -45,17 +41,13 @@ namespace StudyfiedBackendUnitTests.Mock.DataLayer
             FakeHttpClient = _appFactory.CreateClient();
         }
 
+        public void ResetDatabase() => Client.DropDatabase("InMemoryDb");
+
+        // xUnit calls this once, after the last test in the collection.
         public void Dispose()
         {
-            totalTests--;
-            if (totalTests > 0)
-            {
-                Client.DropDatabase("InMemoryDb");
-            }
-            if (totalTests == 0)
-            {
-                Runner.Dispose();
-            }
+            _appFactory.Dispose();
+            Runner.Dispose();
         }
     }
 

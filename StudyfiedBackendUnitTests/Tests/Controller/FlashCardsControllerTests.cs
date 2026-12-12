@@ -23,10 +23,10 @@ namespace StudyfiedBackendUnitTests.Tests.Controller
             // Scenario: Insert flash card and retrieve all flash cards
             // Step 1: Arrange - Prepare test data and a new flash card
             Dictionary<string, string> testData = new Dictionary<string, string>()
-    {
-        { "question1", "answer1" },
-        { "question2", "answer2" },
-    };
+            {
+                { "question1", "answer1" },
+                { "question2", "answer2" },
+            };
             FlashCard flashCard = new FlashCard(items: testData, userId: "salem ena user");
 
             // Step 2: Act - Insert the flash card and retrieve all flash cards
@@ -123,9 +123,6 @@ namespace StudyfiedBackendUnitTests.Tests.Controller
             updatedFlashCard.userId.Should().Be(addedFlashCard.userId);
         }
 
-        public void Dispose()
-        {
-            fakeClientWithInMemoryDataLayer.Dispose();
-        }
+        public void Dispose() => fakeClientWithInMemoryDataLayer.ResetDatabase();
     }
 }
