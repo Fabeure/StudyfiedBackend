@@ -26,7 +26,7 @@ namespace StudyfiedBackend.Controllers.FlashCards
         }
 
         [HttpPost]
-        public Task<PrimitiveBaseResponse<bool>> persistFlashCard(FlashCard flashCardWithUserId)
+        public Task<BaseResponse<FlashCard>> persistFlashCard(FlashCard flashCardWithUserId)
         {
             return flashCardsService.persistFlashCard(flashCardWithUserId, UserId);
         }

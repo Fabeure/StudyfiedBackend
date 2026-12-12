@@ -74,16 +74,16 @@ namespace StudyfiedBackend.Controllers.Quize
         }
 
 
-        public async Task<PrimitiveBaseResponse<bool>> persistQuiz(Quiz quizWithUserId, string userId)
+        public async Task<BaseResponse<Quiz>> persistQuiz(Quiz quizWithUserId, string userId)
         {
             quizWithUserId.userId = userId;
             if (quizWithUserId == null)
             {
-                return new PrimitiveBaseResponse<bool>(ResultCodeEnum.BadRequest, false);
+                return new BaseResponse<Quiz>(ResultCodeEnum.BadRequest, null);
             }
 
             await _quizRepository.CreateAsync(quizWithUserId);
-            return new PrimitiveBaseResponse<bool>(ResultCodeEnum.Success, true, "Succesfully added Quiz");
+            return new BaseResponse<Quiz>(ResultCodeEnum.Created, quizWithUserId, "Succesfully added Quiz");
         }
 
         public async Task<BaseResponse<Quiz>> getExistingQuiz(string id, string userId)
