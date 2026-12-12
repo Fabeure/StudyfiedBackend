@@ -5,6 +5,7 @@ using StudyfiedBackend.DataLayer;
 using StudyfiedBackend.DataLayer.Repositories.GenericMongoRepository;
 using MongoDB.Driver;
 using StudyfiedBackend.Controllers.Authentication;
+using StudyfiedBackend.Controllers.Gemini;
 
 namespace StudyfiedBackend.Controllers.Quize
 {
@@ -51,10 +52,14 @@ namespace StudyfiedBackend.Controllers.Quize
                 List<Question> questions = new List<Question>();
                 var isValidQuestions = false;
 
-                while (!isValidQuestions)
+                for (int attempt = 1; attempt <= GenericGeminiClient.MaxAttempts && !isValidQuestions; attempt++)
                 {
                     questions = await QuizHelper.GenerateQuestion(topic, difficulty, numberOfQuestions, _geminiClient);
                     isValidQuestions = QuizHelper.isValidQuestions(questions: questions, numberOfQuestions: numberOfQuestions);
+                }
+                if (!isValidQuestions)
+                {
+                    return new BaseResponse<Quiz>(ResultCodeEnum.Failed, null, "Could not generate the questions, please try again.");
                 }
 
                 foreach (Question question in questions)
@@ -62,10 +67,14 @@ namespace StudyfiedBackend.Controllers.Quize
                     List<Answer> answers = new List<Answer>();
                     var isValidAnswers = false;
 
-                    while (!isValidAnswers)
+                    for (int attempt = 1; attempt <= GenericGeminiClient.MaxAttempts && !isValidAnswers; attempt++)
                     {
                         answers = await QuizHelper.GenerateResponses(question, _geminiClient);
                         isValidAnswers = QuizHelper.isValidAnswers(answers: answers);
+                    }
+                    if (!isValidAnswers)
+                    {
+                        return new BaseResponse<Quiz>(ResultCodeEnum.Failed, null, "Could not generate the answers, please try again.");
                     }
                     quiz.questionAnswerPairs.Add(question.content, answers);
                 }

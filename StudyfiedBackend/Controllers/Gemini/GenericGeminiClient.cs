@@ -6,19 +6,20 @@ namespace StudyfiedBackend.Controllers.Gemini
 {
     public static class GenericGeminiClient
     {
+        public const int MaxAttempts = 3;
 
         public static async Task<GeminiMessageResponse> GetTextPrompt(IGeminiClient geminiClient, string textPrompt)
         {
-            var response = await geminiClient.TextPrompt(textPrompt);
+            for (int attempt = 1; attempt <= MaxAttempts; attempt++)
+            {
+                var response = await geminiClient.TextPrompt(textPrompt);
 
-            if (response != null && isValidResponseContents(response))
-            {
-                return response;
+                if (response != null && isValidResponseContents(response))
+                {
+                    return response;
+                }
             }
-            else
-            {
-                return await GetTextPrompt(geminiClient, textPrompt);
-            }
+            throw new Exception($"No valid Gemini response after {MaxAttempts} attempts");
         }
 
         public static async Task<GeminiMessageResponse> getImagePrompt(IGeminiClient geminiClient, string textPrompt, string base64image)
