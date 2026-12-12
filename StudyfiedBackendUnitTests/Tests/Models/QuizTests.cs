@@ -1,4 +1,6 @@
 ﻿using FluentAssertions;
+using MongoDB.Bson;
+using MongoDB.Bson.Serialization;
 using StudyfiedBackend.Models;
 
 namespace StudyfiedBackendUnitTests.Tests.Models
@@ -25,6 +27,17 @@ namespace StudyfiedBackendUnitTests.Tests.Models
             Action add = () => quiz.AddQuestion("When did the French Revolution start?", answers);
 
             add.Should().Throw<ArgumentException>();
+        }
+
+        [Fact]
+        public void AnswersSurviveMongoRoundTrip()
+        {
+            var quiz = new Quiz("history", "easy", 1) { Id = ObjectId.GenerateNewId().ToString() };
+            quiz.AddQuestion("When did the French Revolution start?", new List<Answer> { new Answer("1789", true), new Answer("1815", false) });
+
+            var copy = BsonSerializer.Deserialize<Quiz>(quiz.ToBsonDocument());
+
+            copy.questionAnswerPairs.Should().BeEquivalentTo(quiz.questionAnswerPairs);
         }
     }
 }
