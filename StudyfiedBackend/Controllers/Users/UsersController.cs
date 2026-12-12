@@ -15,7 +15,7 @@ namespace StudyfiedBackend.Controllers.Users
         }
 
         [HttpGet("getUserById")]
-        public BaseResponse<ApplicationUser> getUserById(string id)
+        public Task<BaseResponse<ApplicationUser>> getUserById(string id)
         {
             return _usersService.getUserById(id);
         }

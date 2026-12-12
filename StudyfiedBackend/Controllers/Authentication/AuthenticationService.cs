@@ -15,9 +15,9 @@ namespace StudyfiedBackend.Controllers.Authentication
             _userRepository = context.GetRepository<ApplicationUser>();
         }
 
-        public ApplicationUser AuthenticateTokenAndGetUser(string token)
+        public async Task<ApplicationUser> AuthenticateTokenAndGetUser(string token)
         {
-            var user = AuthenticationHelper.processToken(token, _userRepository);
+            var user = await AuthenticationHelper.processToken(token, _userRepository);
             if (user == null)
             {
                 throw new Exception(message: "Invalid token, please try again");

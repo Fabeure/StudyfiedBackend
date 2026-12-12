@@ -16,55 +16,55 @@ namespace StudyfiedBackend.Controllers.Quize
         }
 
         [HttpPost("getQuiz")]
-        public BaseResponse<Quiz> get(string topic, string difficulty, int numberOfQuestion, string token)
+        public Task<BaseResponse<Quiz>> get(string topic, string difficulty, int numberOfQuestion, string token)
         {
             return quizService.getQuiz(topic, difficulty, numberOfQuestion, token);
         }
 
         [HttpPost("persistQuiz")]
-        public PrimitiveBaseResponse<bool> persistQuiz(Quiz quizWithUserId)
+        public Task<PrimitiveBaseResponse<bool>> persistQuiz(Quiz quizWithUserId)
         {
             return quizService.persistQuiz(quizWithUserId);
         }
 
         [HttpGet("getExistingQuiz")]
-        public BaseResponse<Quiz> getExistingQuiz(string id)
+        public Task<BaseResponse<Quiz>> getExistingQuiz(string id)
         {
             return quizService.getExistingQuiz(id);
         }
 
         [HttpGet("getBatchExistingQuiz")]
-        public BaseResponse<List<Quiz>> getBatchExistingQuiz(string[] id)
+        public Task<BaseResponse<List<Quiz>>> getBatchExistingQuiz(string[] id)
         {
             return quizService.getBatchExistingQuiz(id);
         }
 
         [HttpGet("getQuizzesByUserId")]
-        public BaseResponse<List<Quiz>> getQuizzesByUserId(string userId)
+        public Task<BaseResponse<List<Quiz>>> getQuizzesByUserId(string userId)
         {
             return quizService.getQuizzesByUserId(userId);
         }
 
         [HttpGet("getAllQuizzes")]
-        public BaseResponse<List<Quiz>> getAllQuizzes()
+        public Task<BaseResponse<List<Quiz>>> getAllQuizzes()
         {
             return quizService.getAllQuizzes();
         }
 
         [HttpPost("updateQuiz")]
-        public PrimitiveBaseResponse<bool> updateQuiz(Quiz quiz)
+        public Task<PrimitiveBaseResponse<bool>> updateQuiz(Quiz quiz)
         {
             return quizService.updateQuiz(quiz);
         }
 
         [HttpGet("deleteQuiz")]
-        public PrimitiveBaseResponse<bool> deleteQuiz(string id)
+        public Task<PrimitiveBaseResponse<bool>> deleteQuiz(string id)
         {
             return quizService.deleteQuiz(id);
         }
 
         [HttpGet("deleteBatchQuiz")]
-        public PrimitiveBaseResponse<bool> deleteBatchQuiz(string[] id)
+        public Task<PrimitiveBaseResponse<bool>> deleteBatchQuiz(string[] id)
         {
             return quizService.deleteBatchQuiz(id);
         }

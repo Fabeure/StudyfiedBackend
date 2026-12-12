@@ -13,9 +13,9 @@ namespace StudyfiedBackend.Controllers.Users
             _userRepository = context.GetRepository<ApplicationUser>();
         }
 
-        public BaseResponse<ApplicationUser> getUserById(string id)
+        public async Task<BaseResponse<ApplicationUser>> getUserById(string id)
         {
-            ApplicationUser user = _userRepository.GetByIdAsync(id).Result;
+            ApplicationUser user = await _userRepository.GetByIdAsync(id);
 
             if (user != null)
             {

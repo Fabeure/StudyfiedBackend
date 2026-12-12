@@ -17,7 +17,7 @@ namespace StudyfiedBackend.Controllers.Gemini
             }
             else
             {
-                return GetTextPrompt(geminiClient, textPrompt).Result;
+                return await GetTextPrompt(geminiClient, textPrompt);
             }
         }
 

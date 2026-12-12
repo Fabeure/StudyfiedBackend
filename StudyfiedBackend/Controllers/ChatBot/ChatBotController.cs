@@ -15,7 +15,7 @@ namespace StudyfiedBackend.Controllers.ChatBot
         }
 
         [HttpGet("generateResponse")]
-        public BaseResponse<string> generateResponse(string conversation, string token)
+        public Task<BaseResponse<string>> generateResponse(string conversation, string token)
         {
             return _chatBotService.getChatResponse(conversation, token);
         }

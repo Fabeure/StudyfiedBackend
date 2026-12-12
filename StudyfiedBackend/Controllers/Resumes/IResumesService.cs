@@ -5,15 +5,15 @@ namespace StudyfiedBackend.Controllers.Resumes
 {
     public interface IResumesService
     {
-        public BaseResponse<Resume> getResume(string[] encodedImages, string token);
-        public PrimitiveBaseResponse<bool> persistResume(Resume resumeWithUserId);
-        public BaseResponse<Resume> getExistingResume(string id);
-        public BaseResponse<List<Resume>> getBatchExistingResume(string[] id);
-        public BaseResponse<List<Resume>> getResumesByUserId(string userId);
-        public BaseResponse<List<Resume>> getAllResumes();
-        public PrimitiveBaseResponse<bool> deleteResume(string id);
-        public PrimitiveBaseResponse<bool> updateResume(Resume updatedResume);
-        public PrimitiveBaseResponse<bool> deleteBatchResume(string[] id);
+        public Task<BaseResponse<Resume>> getResume(string[] encodedImages, string token);
+        public Task<PrimitiveBaseResponse<bool>> persistResume(Resume resumeWithUserId);
+        public Task<BaseResponse<Resume>> getExistingResume(string id);
+        public Task<BaseResponse<List<Resume>>> getBatchExistingResume(string[] id);
+        public Task<BaseResponse<List<Resume>>> getResumesByUserId(string userId);
+        public Task<BaseResponse<List<Resume>>> getAllResumes();
+        public Task<PrimitiveBaseResponse<bool>> deleteResume(string id);
+        public Task<PrimitiveBaseResponse<bool>> updateResume(Resume updatedResume);
+        public Task<PrimitiveBaseResponse<bool>> deleteBatchResume(string[] id);
 
     }
 }

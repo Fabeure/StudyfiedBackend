@@ -21,7 +21,7 @@ namespace StudyfiedBackend.Controllers.Authentication
             var email = decodedToken.Claims.ElementAt(1).Value;
             return new UserToken(id, email, DateTime.Now.AddHours(1));
         }
-        public static ApplicationUser processToken(string token, IMongoRepository<ApplicationUser> userRepository)
+        public static async Task<ApplicationUser> processToken(string token, IMongoRepository<ApplicationUser> userRepository)
         {
             UserToken userToken;
             if (tokenCache.TryGetValue(token, out userToken))
@@ -32,11 +32,11 @@ namespace StudyfiedBackend.Controllers.Authentication
                     return null;
                 }
                 userToken.UpdateLastAccessed();
-                return userRepository.GetByIdAsync(userToken.id).Result;
+                return await userRepository.GetByIdAsync(userToken.id);
             }
             else{
                 userToken = Parse(token);
-                var user = userRepository.GetByIdAsync(userToken.id).Result;
+                var user = await userRepository.GetByIdAsync(userToken.id);
                 tokenCache[token] = userToken;
                 return user; 
             }

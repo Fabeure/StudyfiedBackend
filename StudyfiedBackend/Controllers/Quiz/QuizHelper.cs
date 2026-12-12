@@ -9,7 +9,7 @@ namespace StudyfiedBackend.Controllers.Quize
 {
     public class QuizHelper
     {
-        public static List<Question> GenerateQuestion(string topic, string difficulty, int numberOfQuestions, IGeminiClient geminiClient)
+        public static async Task<List<Question>> GenerateQuestion(string topic, string difficulty, int numberOfQuestions, IGeminiClient geminiClient)
         {
             List<Question> questions = new List<Question>();
 
@@ -17,7 +17,7 @@ namespace StudyfiedBackend.Controllers.Quize
                 difficulty: difficulty,
                 topic: topic);
 
-            var geminiResponse = GenericGeminiClient.GetTextPrompt(geminiClient, questionsPrompt).Result;
+            var geminiResponse = await GenericGeminiClient.GetTextPrompt(geminiClient, questionsPrompt);
 
             if (geminiResponse != null)
             {
@@ -30,13 +30,13 @@ namespace StudyfiedBackend.Controllers.Quize
             questions = questions.Where(q => !string.IsNullOrWhiteSpace(q.content) && !string.IsNullOrWhiteSpace(q.content) && !q.content.All(char.IsDigit)).ToList();
             return questions;
         }
-        public static List<Answer> GenerateResponses(Question question, IGeminiClient geminiClient)
+        public static async Task<List<Answer>> GenerateResponses(Question question, IGeminiClient geminiClient)
         {
             List<Answer> responses = new List<Answer>();
 
             string responsesPrompt = BuildResponsesPrompt(question: question.content);
 
-            var geminiResponse = GenericGeminiClient.GetTextPrompt(geminiClient, responsesPrompt).Result;
+            var geminiResponse = await GenericGeminiClient.GetTextPrompt(geminiClient, responsesPrompt);
 
             if (geminiResponse != null)
             {
