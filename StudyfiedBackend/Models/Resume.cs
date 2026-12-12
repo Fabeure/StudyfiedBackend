@@ -29,5 +29,12 @@ namespace StudyfiedBackend.Models
             return this.UserId != "NA";
         }   
 
+        public bool IsCompleteFor(int numberOfPages)
+        {
+            return numberOfPages > 0
+                && ResumeContents.Count == numberOfPages
+                && ResumeContents.All(pageResume => !string.IsNullOrEmpty(pageResume));
+        }
+
     }
 }
