@@ -1,13 +1,5 @@
 ﻿namespace StudyfiedBackend.Models
 {
-    public class Answer
-    {
-        public string content { get; set; }
-        public bool status { get; set; }
-        public Answer(string content, bool status)
-        {
-            this.content = content;
-            this.status = status;
-        }
-    }
+    // Value object: immutable, and two answers with the same text and status are equal.
+    public record Answer(string content, bool status);
 }
