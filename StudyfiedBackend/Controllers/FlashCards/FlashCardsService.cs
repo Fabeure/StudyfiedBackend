@@ -48,11 +48,15 @@ namespace StudyfiedBackend.Controllers.FlashCards
             FlashCard flashCard = new FlashCard(new Dictionary<string, string>());
             try
             {
-                while (!isValidFlashCard)
+                for (int attempt = 1; attempt <= GenericGeminiClient.MaxAttempts && !isValidFlashCard; attempt++)
                 {
                     var geminiResponse = await GenericGeminiClient.GetTextPrompt(_geminiClient, topic);
                     flashCard = FlashCardsHelpers.processFlashCardResponse(geminiResponse);
                     isValidFlashCard = FlashCardsHelpers.validateFlashCardResult(flashCard, numberOfFlashcards);
+                }
+                if (!isValidFlashCard)
+                {
+                    return new BaseResponse<FlashCard>(ResultCodeEnum.Failed, null, "Error fetching flashcard, please try again");
                 }
                 return new BaseResponse<FlashCard>(ResultCodeEnum.Success, flashCard, "Succesfully fetched FlashCards");
             }

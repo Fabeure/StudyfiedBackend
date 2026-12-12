@@ -46,44 +46,44 @@ namespace StudyfiedBackend.Controllers.Resumes
 
             string prompt = PromptHelper.addHelperToPrompt("", 2, 0);
 
-            Resume resumeResult = new Resume();
+            for (int attempt = 1; attempt <= GenericGeminiClient.MaxAttempts; attempt++)
+            {
+                Resume resumeResult = new Resume();
 
-            for (int i = 0; i < encodedImages.Count(); i++)
-            { 
-                using (MemoryStream ms2 = new MemoryStream())
+                for (int i = 0; i < encodedImages.Count(); i++)
                 {
-
-                    string base64image = encodedImages[i];
-
-                    var geminiResponse = await GenericGeminiClient.getImagePrompt(_geminiClient, prompt, base64image);
-
-                    if (geminiResponse != null)
+                    using (MemoryStream ms2 = new MemoryStream())
                     {
-                        var detailledImageContent = geminiResponse.Candidates[0].Content.Parts[0].Text;
-                        var imageContentToSummarize = PromptHelper.addHelperToPrompt(detailledImageContent, 2, 0);
 
-                        var summarizedImageContent = await GenericGeminiClient.GetTextPrompt(_geminiClient, imageContentToSummarize);
+                        string base64image = encodedImages[i];
 
-                        if (summarizedImageContent != null)
+                        var geminiResponse = await GenericGeminiClient.getImagePrompt(_geminiClient, prompt, base64image);
+
+                        if (geminiResponse != null)
                         {
-                            ResumesHelpers.processResumesResponse(resumeResult, summarizedImageContent);
+                            var detailledImageContent = geminiResponse.Candidates[0].Content.Parts[0].Text;
+                            var imageContentToSummarize = PromptHelper.addHelperToPrompt(detailledImageContent, 2, 0);
+
+                            var summarizedImageContent = await GenericGeminiClient.GetTextPrompt(_geminiClient, imageContentToSummarize);
+
+                            if (summarizedImageContent != null)
+                            {
+                                ResumesHelpers.processResumesResponse(resumeResult, summarizedImageContent);
+                            }
+                        }
+                        else
+                        {
+                            return new BaseResponse<Resume>(ResultCodeEnum.Failed, null, "gemini response is null");
                         }
                     }
-                    else
-                    {
-                        return new BaseResponse<Resume>(ResultCodeEnum.Failed, null, "gemini response is null");
-                    }
+                }
+
+                if (ResumesHelpers.validateResumeObject(resumeResult, encodedImages.Count()))
+                {
+                    return new BaseResponse<Resume>(ResultCodeEnum.Success, resumeResult, "Succesfully fetched Resume");
                 }
             }
-
-            if (ResumesHelpers.validateResumeObject(resumeResult, encodedImages.Count()))
-            {
-                return new BaseResponse<Resume>(ResultCodeEnum.Success, resumeResult, "Succesfully fetched Resume");
-            }
-            else
-            {
-                return await getResume(encodedImages: encodedImages, token: token);
-            }
+            return new BaseResponse<Resume>(ResultCodeEnum.Failed, null, "Could not summarize the images, please try again.");
         }
 
         public async Task<PrimitiveBaseResponse<bool>> persistResume(Resume resumeWithUserId)
