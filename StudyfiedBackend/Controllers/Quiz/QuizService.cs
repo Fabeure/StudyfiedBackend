@@ -38,6 +38,7 @@ namespace StudyfiedBackend.Controllers.Quize
 
                 for (int attempt = 1; attempt <= GenericGeminiClient.MaxAttempts && !isValidQuestions; attempt++)
                 {
+                    await GenericGeminiClient.WaitBeforeAttempt(attempt);
                     questions = await QuizHelper.GenerateQuestion(topic, difficulty, numberOfQuestions, _geminiClient);
                     isValidQuestions = quiz.IsValidQuestions(questions);
                 }
@@ -53,6 +54,7 @@ namespace StudyfiedBackend.Controllers.Quize
 
                     for (int attempt = 1; attempt <= GenericGeminiClient.MaxAttempts && !isValidAnswers; attempt++)
                     {
+                        await GenericGeminiClient.WaitBeforeAttempt(attempt);
                         answers = await QuizHelper.GenerateResponses(question, _geminiClient);
                         isValidAnswers = Quiz.IsValidAnswers(answers);
                     }

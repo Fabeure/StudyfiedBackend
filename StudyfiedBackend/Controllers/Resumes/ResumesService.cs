@@ -35,6 +35,7 @@ namespace StudyfiedBackend.Controllers.Resumes
 
             for (int attempt = 1; attempt <= GenericGeminiClient.MaxAttempts; attempt++)
             {
+                await GenericGeminiClient.WaitBeforeAttempt(attempt);
                 Resume resumeResult = new Resume();
 
                 for (int i = 0; i < encodedImages.Count(); i++)

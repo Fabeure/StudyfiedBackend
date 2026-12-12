@@ -35,6 +35,7 @@ namespace StudyfiedBackend.Controllers.FlashCards
             {
                 for (int attempt = 1; attempt <= GenericGeminiClient.MaxAttempts && !isValidFlashCard; attempt++)
                 {
+                    await GenericGeminiClient.WaitBeforeAttempt(attempt);
                     var geminiResponse = await GenericGeminiClient.GetTextPrompt(_geminiClient, topic);
                     flashCard = FlashCardsHelpers.processFlashCardResponse(geminiResponse);
                     isValidFlashCard = flashCard.IsValid(numberOfFlashcards);
