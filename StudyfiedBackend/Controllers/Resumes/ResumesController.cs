@@ -28,7 +28,7 @@ namespace StudyfiedBackend.Controllers.Resumes
         }
 
         [HttpPost]
-        public Task<PrimitiveBaseResponse<bool>> persistResume(Resume resumeWithUserId)
+        public Task<BaseResponse<Resume>> persistResume(Resume resumeWithUserId)
         {
             return resumesService.persistResume(resumeWithUserId, UserId);
         }

@@ -72,7 +72,7 @@ namespace StudyfiedBackendUnitTests.Helpers.ServiceInterfaces.FlashCards
             return deserializedResponse.ResultItem;
         }
 
-        public async Task<bool?> persistFlashCard(FlashCard flashCardWithUserId)
+        public async Task<FlashCard?> persistFlashCard(FlashCard flashCardWithUserId)
         {
             var url = $"{URLEnums.FLASHCARDS}";
 
@@ -81,7 +81,7 @@ namespace StudyfiedBackendUnitTests.Helpers.ServiceInterfaces.FlashCards
             var stringContent = new StringContent(jsonContent, Encoding.UTF8, "application/json");
 
             var response = await _httpClient.PostAsync(url, stringContent);
-            PrimitiveBaseResponse<bool>? deserializedResponse = await response.Content.ReadFromJsonAsync<PrimitiveBaseResponse<bool>>();
+            BaseResponse<FlashCard>? deserializedResponse = await response.Content.ReadFromJsonAsync<BaseResponse<FlashCard>>();
 
             if (deserializedResponse == null) { throw new Exception(message: "Error deserializing response. Please check your return type"); }
             return deserializedResponse.ResultItem;

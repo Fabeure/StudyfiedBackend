@@ -51,15 +51,15 @@ namespace StudyfiedBackend.Controllers.FlashCards
                 return new BaseResponse<FlashCard>(ResultCodeEnum.Failed, null, "Error fetching flashcard, please try again");
             }
         }
-        public async Task<PrimitiveBaseResponse<bool>> persistFlashCard(FlashCard flashCardWithUserId, string userId)
+        public async Task<BaseResponse<FlashCard>> persistFlashCard(FlashCard flashCardWithUserId, string userId)
         {
             flashCardWithUserId.userId = userId;
             FlashCard addedFlashCard = await _flashCardRepository.CreateAsync(flashCardWithUserId);
             if (addedFlashCard != null)
             {
-                return new PrimitiveBaseResponse<bool>(ResultCodeEnum.Success, true, $"FlashCard added successfully for user {flashCardWithUserId.userId}");
+                return new BaseResponse<FlashCard>(ResultCodeEnum.Created, addedFlashCard, $"FlashCard added successfully for user {flashCardWithUserId.userId}");
             }
-            return new PrimitiveBaseResponse<bool>(ResultCodeEnum.Failed, false, $"FlashCard not added for user {flashCardWithUserId.userId}");
+            return new BaseResponse<FlashCard>(ResultCodeEnum.Failed, null, $"FlashCard not added for user {flashCardWithUserId.userId}");
         }
 
         public async Task<BaseResponse<FlashCard>> getFlashCardById(string id, string userId)

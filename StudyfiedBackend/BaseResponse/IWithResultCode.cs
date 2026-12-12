@@ -10,9 +10,9 @@ namespace StudyfiedBackend.BaseResponse
     public static class IWithResultCodeExtensions
     {
         public static bool IsSuccess(this IWithResultCode response)
-            => response.ResultCode == ResultCodeEnum.Success;
+            => response.ResultCode is ResultCodeEnum.Success or ResultCodeEnum.Created;
 
         public static bool IsFailed(this IWithResultCode response)
-            => response.ResultCode != ResultCodeEnum.Success;
+            => !response.IsSuccess();
     }
 }

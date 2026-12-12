@@ -1,10 +1,12 @@
 ﻿using FluentAssertions;
+using StudyfiedBackend.BaseResponse;
 using StudyfiedBackend.Models;
 using StudyfiedBackendUnitTests.Helpers;
 using StudyfiedBackendUnitTests.Helpers.ServiceInterfaces.FlashCards;
 using StudyfiedBackendUnitTests.Mock.DataLayer;
 using System.Diagnostics;
 using System.Net;
+using System.Net.Http.Json;
 
 namespace StudyfiedBackendUnitTests.Tests.Controller
 {
@@ -123,6 +125,18 @@ namespace StudyfiedBackendUnitTests.Tests.Controller
             // Step 3: Assert - Verify the flash card is updated correctly
             FlashCard updatedFlashCard = (await service.getMyFlashCards()).First();
             updatedFlashCard.items.Should().ContainKey("new question");
+        }
+
+        [Fact]
+        public async Task CreateFlashCardReturnsCreatedWithId()
+        {
+            var flashCard = new FlashCard(new Dictionary<string, string> { { "question", "answer" } });
+
+            var response = await fakeClientWithInMemoryDataLayer.FakeHttpClient.PostAsync(URLEnums.FLASHCARDS, JsonContent.Create(flashCard));
+            var body = await response.Content.ReadFromJsonAsync<BaseResponse<FlashCard>>();
+
+            response.StatusCode.Should().Be(HttpStatusCode.Created);
+            body!.ResultItem!.Id.Should().NotBeNullOrEmpty();
         }
 
         [Fact]

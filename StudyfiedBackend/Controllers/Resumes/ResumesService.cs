@@ -74,15 +74,15 @@ namespace StudyfiedBackend.Controllers.Resumes
             return new BaseResponse<Resume>(ResultCodeEnum.Failed, null, "Could not summarize the images, please try again.");
         }
 
-        public async Task<PrimitiveBaseResponse<bool>> persistResume(Resume resumeWithUserId, string userId)
+        public async Task<BaseResponse<Resume>> persistResume(Resume resumeWithUserId, string userId)
         {
             resumeWithUserId.UserId = userId;
             Resume addedResume = await _resumeRepository.CreateAsync(resumeWithUserId);
             if (addedResume != null)
             {
-                return new PrimitiveBaseResponse<bool>(ResultCodeEnum.Success, true, $"Resume added successfully for user {resumeWithUserId.UserId}");
+                return new BaseResponse<Resume>(ResultCodeEnum.Created, addedResume, $"Resume added successfully for user {resumeWithUserId.UserId}");
             }
-            return new PrimitiveBaseResponse<bool>(ResultCodeEnum.Failed, false, $"Resume not added for user {resumeWithUserId.UserId}");
+            return new BaseResponse<Resume>(ResultCodeEnum.Failed, null, $"Resume not added for user {resumeWithUserId.UserId}");
         }
 
         public async Task<BaseResponse<Resume>> getExistingResume(string id, string userId)

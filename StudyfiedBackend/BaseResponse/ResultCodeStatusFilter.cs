@@ -13,6 +13,7 @@ namespace StudyfiedBackend.BaseResponse
                 result.StatusCode = response.ResultCode switch
                 {
                     ResultCodeEnum.Success => StatusCodes.Status200OK,
+                    ResultCodeEnum.Created => StatusCodes.Status201Created,
                     ResultCodeEnum.BadRequest => StatusCodes.Status400BadRequest,
                     ResultCodeEnum.NotFound => StatusCodes.Status404NotFound,
                     _ => StatusCodes.Status500InternalServerError,

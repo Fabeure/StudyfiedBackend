@@ -29,6 +29,9 @@ namespace StudyfiedBackend.BaseResponse
         InvalidArgument = 40,
 
         [EnumMember]
+        Created = 201,
+
+        [EnumMember]
         BadRequest = 400,
 
         [EnumMember]

@@ -26,7 +26,7 @@ namespace StudyfiedBackend.Controllers.Quize
         }
 
         [HttpPost]
-        public Task<PrimitiveBaseResponse<bool>> persistQuiz(Quiz quizWithUserId)
+        public Task<BaseResponse<Quiz>> persistQuiz(Quiz quizWithUserId)
         {
             return quizService.persistQuiz(quizWithUserId, UserId);
         }
