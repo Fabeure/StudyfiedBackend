@@ -15,11 +15,13 @@ namespace StudyfiedBackend.Controllers.Authentication
     public class AuthenticationController : ControllerBase
     {
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly IConfiguration _configuration;
 
-        public AuthenticationController(UserManager<ApplicationUser> userManager, IConfiguration configuration)
+        public AuthenticationController(UserManager<ApplicationUser> userManager, SignInManager<ApplicationUser> signInManager, IConfiguration configuration)
         {
             _userManager = userManager;
+            _signInManager = signInManager;
             _configuration = configuration;
         }
 
@@ -83,13 +85,15 @@ namespace StudyfiedBackend.Controllers.Authentication
             try
             {
                 var user = await _userManager.FindByEmailAsync(request.Email);
-                if (user is null || user.Email is null)
+                if (user is null || user.Email is null || user.UserName is null)
                 {
                     return new LoginResponse { Message = "Invalid email/password", Success = false };
                 }
-                else if (user.UserName is null)
+
+                var passwordCheck = await _signInManager.CheckPasswordSignInAsync(user, request.Password, lockoutOnFailure: true);
+                if (!passwordCheck.Succeeded)
                 {
-                    return new LoginResponse { Message = "Invalid username", Success = false };
+                    return new LoginResponse { Message = "Invalid email/password", Success = false };
                 }
 
                 //all is well if ew reach here

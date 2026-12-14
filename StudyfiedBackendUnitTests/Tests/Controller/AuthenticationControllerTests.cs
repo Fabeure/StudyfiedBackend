@@ -2,6 +2,7 @@
 using StudyfiedBackendUnitTests.Helpers;
 using StudyfiedBackendUnitTests.Mock.DataLayer;
 using System.Net;
+using System.Net.Http.Json;
 
 namespace StudyfiedBackendUnitTests.Tests.Controller
 {
@@ -26,5 +27,40 @@ namespace StudyfiedBackendUnitTests.Tests.Controller
 
             response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
         }
+
+        private const string Password = "Correct-Pass1";
+
+        [Fact]
+        public async Task LoginRejectsWrongPassword()
+        {
+            var client = fakeClientWithInMemoryDataLayer.CreateClient(null);
+            var email = await RegisterAsync(client);
+
+            (await LoginAsync(client, email, "Wrong-Pass1")).StatusCode.Should().Be(HttpStatusCode.BadRequest);
+            (await LoginAsync(client, email, Password)).StatusCode.Should().Be(HttpStatusCode.OK);
+        }
+
+        [Fact]
+        public async Task LoginLocksOutAfterFiveWrongPasswords()
+        {
+            var client = fakeClientWithInMemoryDataLayer.CreateClient(null);
+            var email = await RegisterAsync(client);
+
+            for (var i = 0; i < 5; i++)
+                await LoginAsync(client, email, "Wrong-Pass1");
+
+            (await LoginAsync(client, email, Password)).StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        }
+
+        private static async Task<string> RegisterAsync(HttpClient client)
+        {
+            var email = $"{Guid.NewGuid():N}@example.com";
+            var response = await client.PostAsJsonAsync($"{URLEnums.AUTH}/register", new { FullName = "Test User", Email = email, Password, ConfirmPassword = Password });
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+            return email;
+        }
+
+        private static Task<HttpResponseMessage> LoginAsync(HttpClient client, string email, string password)
+            => client.PostAsJsonAsync($"{URLEnums.AUTH}/login", new { Email = email, Password = password });
     }
 }
