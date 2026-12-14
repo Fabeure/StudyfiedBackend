@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.IdentityModel.Tokens;
 using Mongo2Go;
 using MongoDB.Driver;
+using MongoDbGenericRepository;
 using StudyfiedBackend.DataLayer;
 using System.Diagnostics;
 using System.IdentityModel.Tokens.Jwt;
@@ -43,6 +44,9 @@ namespace StudyfiedBackendUnitTests.Mock.DataLayer
                         // Replace existing MongoDB context
                         services.RemoveAll<IMongoContext>();
                         services.AddSingleton<IMongoContext>((_) => fakeContext);
+                        // Identity's user store reads IMongoDbContext; keep it off the .env database.
+                        services.RemoveAll<IMongoDbContext>();
+                        services.AddSingleton<IMongoDbContext>(new MongoDbContext(Database));
                     });
                 });
             JwtKey = _appFactory.Services.GetRequiredService<IConfiguration>()["jwt_key"]!;
