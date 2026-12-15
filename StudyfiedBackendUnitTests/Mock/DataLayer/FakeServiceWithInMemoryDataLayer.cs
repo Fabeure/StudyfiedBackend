@@ -1,4 +1,7 @@
-﻿using Microsoft.AspNetCore.Mvc.Testing;
+﻿using DotnetGeminiSDK.Client.Interfaces;
+using DotnetGeminiSDK.Model.Response;
+using FakeItEasy;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,14 +15,16 @@ using System.Diagnostics;
 using System.IdentityModel.Tokens.Jwt;
 using System.Net.Http.Headers;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 
 namespace StudyfiedBackendUnitTests.Mock.DataLayer
 {
     public class FakeServiceWithInMemoryDataLayer : IDisposable
     {
         private readonly WebApplicationFactory<Program> _appFactory;
-        public MongoDbRunner Runner { get; }
+        public MongoDbRunner? Runner { get; }
         public MongoClient Client { get; }
         public IMongoDatabase Database { get; }
 
@@ -28,8 +33,11 @@ namespace StudyfiedBackendUnitTests.Mock.DataLayer
 
         public FakeServiceWithInMemoryDataLayer()
         {
-            Runner = MongoDbRunner.Start();
-            Client = new MongoClient(Runner.ConnectionString);
+            // CI sets this: Mongo2Go's bundled mongod needs libssl1.1, which current Ubuntu runners lack.
+            var mongoUri = Environment.GetEnvironmentVariable("TEST_MONGODB_URI");
+            Runner = mongoUri == null ? MongoDbRunner.Start() : null;
+            mongoUri ??= Runner!.ConnectionString;
+            Client = new MongoClient(mongoUri);
             Database = Client.GetDatabase("InMemoryDb");
 
             // create fake mongo context:
@@ -39,6 +47,9 @@ namespace StudyfiedBackendUnitTests.Mock.DataLayer
             _appFactory = new WebApplicationFactory<Program>()
                 .WithWebHostBuilder(builder =>
                 {
+                    // The app refuses to start without these, and CI has no .env.
+                    builder.UseSetting("mongodb_uri", mongoUri);
+                    builder.UseSetting("jwt_key", Convert.ToHexString(RandomNumberGenerator.GetBytes(32)));
                     builder.ConfigureTestServices(services =>
                     {
                         // Replace existing MongoDB context
@@ -47,6 +58,8 @@ namespace StudyfiedBackendUnitTests.Mock.DataLayer
                         // Identity's user store reads IMongoDbContext; keep it off the .env database.
                         services.RemoveAll<IMongoDbContext>();
                         services.AddSingleton<IMongoDbContext>(new MongoDbContext(Database));
+                        services.RemoveAll<IGeminiClient>();
+                        services.AddSingleton(FakeGemini());
                     });
                 });
             JwtKey = _appFactory.Services.GetRequiredService<IConfiguration>()["jwt_key"]!;
@@ -66,13 +79,40 @@ namespace StudyfiedBackendUnitTests.Mock.DataLayer
             return client;
         }
 
+        // Replies in the formats the flashcard and quiz parsers expect, so tests need no Gemini key or network.
+        private static IGeminiClient FakeGemini()
+        {
+            var gemini = A.Fake<IGeminiClient>();
+            A.CallTo(gemini).WithReturnType<Task<GeminiMessageResponse>>()
+                .ReturnsLazily(call => Task.FromResult(GeminiReply(FakeGeminiText(call.Arguments[0] as string ?? ""))));
+            return gemini;
+        }
+
+        private static string FakeGeminiText(string prompt)
+        {
+            if (prompt.Contains("answer option and validity"))
+                return "A:true#B:false#C:false#D:false";
+            var flashCards = Regex.Match(prompt, @"(\d+) question answer pairs");
+            if (flashCards.Success)
+                return string.Concat(Enumerable.Range(1, int.Parse(flashCards.Groups[1].Value)).Select(i => $"question {i}:answer {i};"));
+            var questions = Regex.Match(prompt, @"generate me (\d+) .*multichoice");
+            if (questions.Success)
+                return string.Join('#', Enumerable.Range(1, int.Parse(questions.Groups[1].Value)).Select(i => $"question {i}"));
+            return "fake reply";
+        }
+
+        private static GeminiMessageResponse GeminiReply(string text) => new()
+        {
+            Candidates = new() { new Candidate { Content = new Content { Parts = new() { new Part { Text = text } } } } }
+        };
+
         public void ResetDatabase() => Client.DropDatabase("InMemoryDb");
 
         // xUnit calls this once, after the last test in the collection.
         public void Dispose()
         {
             _appFactory.Dispose();
-            Runner.Dispose();
+            Runner?.Dispose();
         }
     }
 
