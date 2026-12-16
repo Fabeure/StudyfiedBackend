@@ -3,21 +3,27 @@ name: Pull Request workflow
 on:
   pull_request:
       types: [opened, synchronize]
-      branches: [ dev ]
+      branches: [ main, dev ]
 
-        
+
 jobs:
   build:
     name: Build
-    runs-on: ubuntu-20.04
+    runs-on: ubuntu-latest
+    services:
+      mongodb:
+        image: mongo:7
+        ports:
+          - 27017:27017
+    env:
+      TEST_MONGODB_URI: mongodb://localhost:27017
 
     steps:
-      - name: Checkout Source Branch  
+      # Default ref is the PR merge commit, which also works for PRs from forks.
+      - name: Checkout Source Branch
         uses: actions/checkout@v4
-        with:
-          ref: ${{ github.head_ref }}
 
-      - name: Setup dotnet ${{ matrix.dotnet-version }}
+      - name: Setup dotnet
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
