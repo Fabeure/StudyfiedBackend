@@ -26,11 +26,6 @@ namespace StudyfiedBackend.Controllers.Resumes
 
         public async Task<BaseResponse<Resume>> getResume(string[] encodedImages)
         {
-            if (encodedImages.Any(base64image => string.IsNullOrEmpty(base64image)) || encodedImages.Count() == 0)
-            {
-                return new BaseResponse<Resume>(ResultCodeEnum.BadRequest, null, "Invalid images, please try again.");
-            }
-
             string prompt = Prompts.DescribeStudyImage;
 
             for (int attempt = 1; attempt <= GenericGeminiClient.MaxAttempts; attempt++)
@@ -107,10 +102,6 @@ namespace StudyfiedBackend.Controllers.Resumes
 
         public async Task<PrimitiveBaseResponse<bool>> updateResume(Resume updatedResume, string userId)
         {
-            if (updatedResume == null || string.IsNullOrEmpty(updatedResume.Id))
-            {
-                return new PrimitiveBaseResponse<bool>(ResultCodeEnum.BadRequest, false, "Resume not found");
-            }
             Resume existing = await _resumeRepository.GetByIdAsync(updatedResume.Id);
             if (existing == null || !existing.IsOwnedBy(userId))
             {

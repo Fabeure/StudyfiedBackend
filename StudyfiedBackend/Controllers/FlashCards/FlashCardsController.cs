@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
+using System.ComponentModel.DataAnnotations;
 using StudyfiedBackend.BaseResponse;
 using StudyfiedBackend.Models;
 
@@ -20,7 +21,7 @@ namespace StudyfiedBackend.Controllers.FlashCards
         }
 
         [HttpPost("generate")]
-        public Task<BaseResponse<FlashCard>> generateFlashCard(string topic, int numberOfFlashCards)
+        public Task<BaseResponse<FlashCard>> generateFlashCard([Required] string topic, int numberOfFlashCards)
         {
             return flashCardsService.generateFlashCard(topic, numberOfFlashCards);
         }

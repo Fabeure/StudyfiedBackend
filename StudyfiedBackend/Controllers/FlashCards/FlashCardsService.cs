@@ -20,11 +20,6 @@ namespace StudyfiedBackend.Controllers.FlashCards
         }
         public async Task<BaseResponse<FlashCard>> generateFlashCard(string topic, int numberOfFlashcards)
         {
-            if (topic == null || topic == "")
-            {
-                return new BaseResponse<FlashCard>(ResultCodeEnum.BadRequest, null);
-            }
-
             topic = FlashCardsHelpers.insertNumberOfFlashCardsToTopic(topic, numberOfFlashcards);
             topic = Prompts.FlashCardsIntro + topic + Prompts.FlashCardsFormat;
 
@@ -73,10 +68,6 @@ namespace StudyfiedBackend.Controllers.FlashCards
         
         public async Task<PrimitiveBaseResponse<bool>> updateFlashCard(FlashCard updatedFlashCard, string userId)
         {
-            if (updatedFlashCard == null || string.IsNullOrEmpty(updatedFlashCard.Id))
-            {
-                return new PrimitiveBaseResponse<bool>(ResultCodeEnum.BadRequest, false, "FlashCard not found");
-            }
             FlashCard existing = await _flashCardRepository.GetByIdAsync(updatedFlashCard.Id);
             if (existing == null || !existing.IsOwnedBy(userId))
             {

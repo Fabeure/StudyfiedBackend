@@ -3,6 +3,7 @@ using AspNetCore.Identity.MongoDbCore.Infrastructure;
 using DotnetGeminiSDK;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
 using MongoDB.Bson.Serialization;
 using MongoDB.Bson.Serialization.Serializers;
@@ -127,7 +128,11 @@ builder.Services.AddCors(options =>
     .AllowAnyMethod()
     .AllowCredentials()));
 
-builder.Services.AddControllers(options => options.Filters.Add<ResultCodeStatusFilter>());
+builder.Services.AddControllers(options => options.Filters.Add<ResultCodeStatusFilter>())
+    // Invalid input gets the same response shape as every other error.
+    .ConfigureApiBehaviorOptions(options => options.InvalidModelStateResponseFactory = context =>
+        new BadRequestObjectResult(new BaseResponse<object>(ResultCodeEnum.BadRequest, null,
+            string.Join(" ", context.ModelState.Values.SelectMany(entry => entry.Errors).Select(error => error.ErrorMessage)))));
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {

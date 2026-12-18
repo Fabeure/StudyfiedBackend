@@ -77,22 +77,12 @@ namespace StudyfiedBackend.Controllers.Quize
         public async Task<BaseResponse<Quiz>> persistQuiz(Quiz quizWithUserId, string userId)
         {
             quizWithUserId.userId = userId;
-            if (quizWithUserId == null)
-            {
-                return new BaseResponse<Quiz>(ResultCodeEnum.BadRequest, null);
-            }
-
             await _quizRepository.CreateAsync(quizWithUserId);
             return new BaseResponse<Quiz>(ResultCodeEnum.Created, quizWithUserId, "Succesfully added Quiz");
         }
 
         public async Task<BaseResponse<Quiz>> getExistingQuiz(string id, string userId)
         {
-            if (id == null || id == "")
-            {
-                return new BaseResponse<Quiz>(ResultCodeEnum.BadRequest, null);
-            }
-
             Quiz quiz = await _quizRepository.GetByIdAsync(id);
             if (quiz == null || !quiz.IsOwnedBy(userId))
             {
@@ -115,10 +105,6 @@ namespace StudyfiedBackend.Controllers.Quize
 
         public async Task<PrimitiveBaseResponse<bool>> updateQuiz(Quiz updatedQuiz, string userId)
         {
-            if (updatedQuiz == null || string.IsNullOrEmpty(updatedQuiz.Id))
-            {
-                return new PrimitiveBaseResponse<bool>(ResultCodeEnum.BadRequest, false, "Quiz not found");
-            }
             Quiz existing = await _quizRepository.GetByIdAsync(updatedQuiz.Id);
             if (existing == null || !existing.IsOwnedBy(userId))
             {
@@ -157,11 +143,6 @@ namespace StudyfiedBackend.Controllers.Quize
 
         public async Task<BaseResponse<List<Quiz>>> getQuizzesByUserId(string userId)
         {
-            if (userId == null || userId == "")
-            {
-                return new BaseResponse<List<Quiz>>(ResultCodeEnum.BadRequest, null, "Please enter a valid userId");
-            }
-
             var filter = Builders<Quiz>.Filter.Eq("userId", userId);
             List<Quiz> quizzes = (await _quizRepository.GetByFilter(filter)).ToList();
             if (quizzes == null)

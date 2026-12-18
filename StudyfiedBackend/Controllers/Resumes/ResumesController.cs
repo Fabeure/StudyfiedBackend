@@ -4,6 +4,7 @@ using System.Security.Claims;
 using StudyfiedBackend.BaseResponse;
 using StudyfiedBackend.Controllers.FlashCards;
 using StudyfiedBackend.Models;
+using StudyfiedBackend.Validation;
 using System;
 
 namespace StudyfiedBackend.Controllers.Resumes
@@ -22,7 +23,7 @@ namespace StudyfiedBackend.Controllers.Resumes
         }
 
         [HttpPost("generate")]
-        public Task<BaseResponse<Resume>> get(string[] encodedImages)
+        public Task<BaseResponse<Resume>> get([NoBlankItems] string[] encodedImages)
         {
             return resumesService.getResume(encodedImages);
         }
