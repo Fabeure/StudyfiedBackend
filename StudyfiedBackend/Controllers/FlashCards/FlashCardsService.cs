@@ -26,8 +26,7 @@ namespace StudyfiedBackend.Controllers.FlashCards
             }
 
             topic = FlashCardsHelpers.insertNumberOfFlashCardsToTopic(topic, numberOfFlashcards);
-            topic = PromptHelper.addHelperToPrompt(topic, 0, 0);
-            topic = PromptHelper.addHelperToPrompt(topic, 1, 1);
+            topic = Prompts.FlashCardsIntro + topic + Prompts.FlashCardsFormat;
 
             bool isValidFlashCard = false;
             FlashCard flashCard = new FlashCard(new Dictionary<string, string>());

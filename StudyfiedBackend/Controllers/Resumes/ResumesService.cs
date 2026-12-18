@@ -31,7 +31,7 @@ namespace StudyfiedBackend.Controllers.Resumes
                 return new BaseResponse<Resume>(ResultCodeEnum.BadRequest, null, "Invalid images, please try again.");
             }
 
-            string prompt = PromptHelper.addHelperToPrompt("", 2, 0);
+            string prompt = Prompts.DescribeStudyImage;
 
             for (int attempt = 1; attempt <= GenericGeminiClient.MaxAttempts; attempt++)
             {
@@ -50,7 +50,7 @@ namespace StudyfiedBackend.Controllers.Resumes
                         if (geminiResponse != null)
                         {
                             var detailledImageContent = geminiResponse.Candidates[0].Content.Parts[0].Text;
-                            var imageContentToSummarize = PromptHelper.addHelperToPrompt(detailledImageContent, 2, 0);
+                            var imageContentToSummarize = Prompts.DescribeStudyImage + detailledImageContent;
 
                             var summarizedImageContent = await GenericGeminiClient.GetTextPrompt(_geminiClient, imageContentToSummarize);
 

@@ -16,7 +16,7 @@ namespace StudyfiedBackend.Controllers.ChatBot
 
         public async Task<BaseResponse<string>> getChatResponse(string conversation)
         {
-            conversation = PromptHelper.addHelperToPrompt(conversation, 4, 0);
+            conversation = Prompts.ChatBotReply + conversation;
 
             var geminiResponse = await GenericGeminiClient.GetTextPrompt(_geminiClient, conversation);
 
