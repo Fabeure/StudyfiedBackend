@@ -40,7 +40,7 @@ namespace StudyfiedBackend.Controllers.FlashCards
                 }
                 return new BaseResponse<FlashCard>(ResultCodeEnum.Success, flashCard, "Succesfully fetched FlashCards");
             }
-            catch (Exception e)
+            catch (Exception)
             {
                 return new BaseResponse<FlashCard>(ResultCodeEnum.Failed, null, "Error fetching flashcard, please try again");
             }
@@ -49,11 +49,7 @@ namespace StudyfiedBackend.Controllers.FlashCards
         {
             flashCardWithUserId.userId = userId;
             FlashCard addedFlashCard = await _flashCardRepository.CreateAsync(flashCardWithUserId);
-            if (addedFlashCard != null)
-            {
-                return new BaseResponse<FlashCard>(ResultCodeEnum.Created, addedFlashCard, $"FlashCard added successfully for user {flashCardWithUserId.userId}");
-            }
-            return new BaseResponse<FlashCard>(ResultCodeEnum.Failed, null, $"FlashCard not added for user {flashCardWithUserId.userId}");
+            return new BaseResponse<FlashCard>(ResultCodeEnum.Created, addedFlashCard, $"FlashCard added successfully for user {flashCardWithUserId.userId}");
         }
 
         public async Task<BaseResponse<FlashCard>> getFlashCardById(string id, string userId)
@@ -108,12 +104,7 @@ namespace StudyfiedBackend.Controllers.FlashCards
 
             var filter = Builders<FlashCard>.Filter.Eq("userId", userId);
             List<FlashCard> flashCards = (await _flashCardRepository.GetByFilter(filter)).ToList();
-
-            if (flashCards != null)
-            {
-                return new BaseResponse<List<FlashCard>>(ResultCodeEnum.Success, flashCards, $"found {flashCards.Count()} flashcards with user id : {userId}");
-            }
-            return new BaseResponse<List<FlashCard>>(ResultCodeEnum.Failed, null, "failed to fetch flashCards");
+            return new BaseResponse<List<FlashCard>>(ResultCodeEnum.Success, flashCards, $"found {flashCards.Count()} flashcards with user id : {userId}");
         }
     }
 }

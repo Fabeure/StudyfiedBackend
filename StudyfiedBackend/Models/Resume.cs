@@ -5,6 +5,8 @@ using MongoDbGenericRepository.Attributes;
 
 namespace StudyfiedBackend.Models
 {
+    // Old documents still have a Topic field.
+    [BsonIgnoreExtraElements]
     [CollectionName("Resume")]
     public class Resume
     {
@@ -14,19 +16,13 @@ namespace StudyfiedBackend.Models
     
         public string? UserId { get; set; }
 
-        public string? Topic { get; set; }
         
         public IList<string> ResumeContents { get; set; }
     
         public Resume()
         {
             this.ResumeContents = new List<string>();
-            this.Topic = "";
             this.UserId = "NA";
-        }   
-        public bool hasUser()
-        {
-            return this.UserId != "NA";
         }   
 
         public bool IsOwnedBy(string userId)

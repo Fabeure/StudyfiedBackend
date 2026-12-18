@@ -1,6 +1,4 @@
-﻿using StudyfiedBackend.BaseResponse;
-
-namespace StudyfiedBackend.BaseResponse
+﻿namespace StudyfiedBackend.BaseResponse
 {
     public interface IWithResultCode
     {

@@ -1,7 +1,6 @@
 ﻿using DotnetGeminiSDK.Client.Interfaces;
 using StudyfiedBackend.BaseResponse;
 using StudyfiedBackend.Controllers.Gemini;
-using StudyfiedBackend.Models;
 
 namespace StudyfiedBackend.Controllers.ChatBot
 {

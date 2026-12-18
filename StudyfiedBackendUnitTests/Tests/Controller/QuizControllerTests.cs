@@ -2,7 +2,6 @@
 using StudyfiedBackend.Models;
 using StudyfiedBackendUnitTests.Helpers.ServiceInterfaces.FlashCards;
 using StudyfiedBackendUnitTests.Mock.DataLayer;
-using System.Diagnostics;
 
 namespace StudyfiedBackendUnitTests.Tests.Controller
 {

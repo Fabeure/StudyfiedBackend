@@ -68,7 +68,7 @@ namespace StudyfiedBackend.Controllers.Quize
             }
             catch (Exception ex)
             {
-                Console.WriteLine(ex.Message.ToString());
+                Console.WriteLine(ex.Message);
                 return new BaseResponse<Quiz>(ResultCodeEnum.Failed, null, $"An error occurred: Please try again in a few seconds.");
             }
         }
@@ -95,11 +95,6 @@ namespace StudyfiedBackend.Controllers.Quize
         public async Task<BaseResponse<List<Quiz>>> getBatchExistingQuiz(string[] id, string userId)
         {
             List<Quiz> quizzes = (await _quizRepository.GetDocumentsByIdsAsync(id)).Where(item => item.IsOwnedBy(userId)).ToList();
-            if (quizzes == null)
-            {
-                return new BaseResponse<List<Quiz>>(ResultCodeEnum.Failed, null,"failed to fetch quizzes");
-            }
-
             return new BaseResponse<List<Quiz>>(ResultCodeEnum.Success, quizzes, "Succesfully fetched Quizzes");
         }   
 
@@ -145,11 +140,6 @@ namespace StudyfiedBackend.Controllers.Quize
         {
             var filter = Builders<Quiz>.Filter.Eq("userId", userId);
             List<Quiz> quizzes = (await _quizRepository.GetByFilter(filter)).ToList();
-            if (quizzes == null)
-            {
-                return new BaseResponse<List<Quiz>>(ResultCodeEnum.Failed, null, "failed to fetch quizzes");
-            }
-
             return new BaseResponse<List<Quiz>>(ResultCodeEnum.Success, quizzes, $"found {quizzes.Count()} Quizzes with the user id : {userId}");
         }
     }

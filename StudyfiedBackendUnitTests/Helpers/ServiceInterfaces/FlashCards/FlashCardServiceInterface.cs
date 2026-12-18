@@ -1,26 +1,14 @@
-﻿using AspNetCore.Identity.MongoDbCore.Models;
-using DotnetGeminiSDK.Model.Request;
-using Newtonsoft.Json;
+﻿using Newtonsoft.Json;
 using StudyfiedBackend.BaseResponse;
 using StudyfiedBackend.Models;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net.Http;
 using System.Net.Http.Json;
 using System.Text;
-using System.Threading.Tasks;
 
 namespace StudyfiedBackendUnitTests.Helpers.ServiceInterfaces.FlashCards
 {
     internal class FlashCardServiceInterface : BaseServiceInterface
     {
         public FlashCardServiceInterface(HttpClient client) : base(client) {}
-
-        public BaseResponse<List<FlashCard>> getBatchExistingFlashCard(HttpClient client, string[] id)
-        {
-            throw new NotImplementedException();
-        }
 
         public async Task<List<FlashCard>> getMyFlashCards()
         {

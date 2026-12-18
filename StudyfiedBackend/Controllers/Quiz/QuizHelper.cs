@@ -1,8 +1,6 @@
 ﻿using DotnetGeminiSDK.Client.Interfaces;
-using DotnetGeminiSDK.Model.Response;
 using StudyfiedBackend.Controllers.Gemini;
 using StudyfiedBackend.Models;
-using System.Linq;
 
 namespace StudyfiedBackend.Controllers.Quize
 
@@ -19,15 +17,12 @@ namespace StudyfiedBackend.Controllers.Quize
 
             var geminiResponse = await GenericGeminiClient.GetTextPrompt(geminiClient, questionsPrompt);
 
-            if (geminiResponse != null)
+            string[] questionsArray = geminiResponse.Candidates[0].Content.Parts[0].Text.Split('#');
+            foreach (string question in questionsArray)
             {
-                string[] questionsArray = geminiResponse.Candidates[0].Content.Parts[0].Text.Split('#');
-                foreach (string question in questionsArray)
-                {
-                    questions.Add(new Question(question));
-                }
+                questions.Add(new Question(question));
             }
-            questions = questions.Where(q => !string.IsNullOrWhiteSpace(q.content) && !string.IsNullOrWhiteSpace(q.content) && !q.content.All(char.IsDigit)).ToList();
+            questions = questions.Where(q => !string.IsNullOrWhiteSpace(q.content) && !q.content.All(char.IsDigit)).ToList();
             return questions;
         }
         public static async Task<List<Answer>> GenerateResponses(Question question, IGeminiClient geminiClient)
@@ -38,23 +33,20 @@ namespace StudyfiedBackend.Controllers.Quize
 
             var geminiResponse = await GenericGeminiClient.GetTextPrompt(geminiClient, responsesPrompt);
 
-            if (geminiResponse != null)
+            string[] responsesArray = geminiResponse.Candidates[0].Content.Parts[0].Text.Split('#');
+            foreach (string response in responsesArray)
             {
-                string[] responsesArray = geminiResponse.Candidates[0].Content.Parts[0].Text.Split('#');
-                foreach (string response in responsesArray)
+                string[] parts = response.Split(":");
+                if (parts.Length == 2)
                 {
-                    string[] parts = response.Split(":");
-                    if (parts.Length == 2)
+                    string validity = parts[1].ToLower().Trim();
+                    if (validity == "true")
                     {
-                        string validity = parts[1].ToLower().Trim();
-                        if (validity == "true")
-                        {
-                            responses.Add(new Answer(parts[0], true));
-                        }
-                        else if (validity == "false")
-                        {
-                            responses.Add(new Answer(parts[0], false));
-                        }
+                        responses.Add(new Answer(parts[0], true));
+                    }
+                    else if (validity == "false")
+                    {
+                        responses.Add(new Answer(parts[0], false));
                     }
                 }
             }

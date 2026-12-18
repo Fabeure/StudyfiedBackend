@@ -11,9 +11,6 @@
 
         public const string DescribeStudyImage = "**Context: This image is a page from a study material. Task: If the image appears relevant to a course topic, summarize the key points and concepts.Use the language related to the content . Otherwise, indicate that the content is not relevant.";
 
-        // Unused since f73a3b4 switched the summary step to DescribeStudyImage.
-        public const string SummarizeAsHtml = "based on this paragraph , summarize the key points and concepts. i want it formatted using html tags and style using css.include only the html tags for the content along with required style required without the header part and make sure to add onmy the topic of its content in <h2> tag..here is ther paragraph:";
-
         public const string ChatBotReply = "you are CHATBOT FOR AN EDUCATIONAL WEBSITE, please give me the next reply, do not write the words user or bot, just THE ANSWER GOD DAMNIT, here is our conversation history: ";
     }
 }

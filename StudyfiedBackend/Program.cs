@@ -1,6 +1,5 @@
 using AspNetCore.Identity.MongoDbCore.Extensions;
 using AspNetCore.Identity.MongoDbCore.Infrastructure;
-using DotnetGeminiSDK;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -32,7 +31,6 @@ if (File.Exists(envFile))
         .Select(kv => new KeyValuePair<string, string?>(kv[0].Trim(), kv[1].Trim().Trim('"'))));
 
 string[] origins = { "https://fabeure.github.io", "https://localhost:5173", "https://saber-azouzi.github.io", "http://localhost:4200" };
-// Add services to the container.
 BsonSerializer.RegisterSerializer(new GuidSerializer(MongoDB.Bson.BsonType.String));
 BsonSerializer.RegisterSerializer(new DateTimeSerializer(MongoDB.Bson.BsonType.String));
 BsonSerializer.RegisterSerializer(new DateTimeOffsetSerializer(MongoDB.Bson.BsonType.String));
@@ -63,10 +61,7 @@ var mongoDbIdentityConfig = new MongoDbIdentityConfiguration
 
 builder.Services.ConfigureMongoDbIdentityUserOnly<ApplicationUser, Guid>(mongoDbIdentityConfig)
     .AddUserManager<UserManager<ApplicationUser>>()
-    .AddSignInManager<SignInManager<ApplicationUser>>()
-    .AddDefaultTokenProviders();
-
-builder.Services.Configure<MongoDBSettings>(builder.Configuration.GetSection("MongoDB"));
+    .AddSignInManager<SignInManager<ApplicationUser>>();
 
 var jwtKey = builder.Configuration["jwt_key"] ?? throw new InvalidOperationException("jwt_key is not configured");
 
@@ -78,8 +73,6 @@ builder.Services.AddAuthentication(x =>
 
 }).AddJwtBearer(x =>
 {
-    x.RequireHttpsMetadata = true;
-    x.SaveToken = true;
     x.TokenValidationParameters = new TokenValidationParameters
     {
         ValidateIssuerSigningKey = true,
@@ -90,8 +83,6 @@ builder.Services.AddAuthentication(x =>
         ClockSkew = TimeSpan.Zero
     };
 });
-
-// Add depencies here when adding a new service
 
 builder.Services.AddScoped<IFlashCardsService, FlashCardsService>();
 builder.Services.AddScoped<IResumesService, ResumesService>();
@@ -133,7 +124,6 @@ builder.Services.AddControllers(options => options.Filters.Add<ResultCodeStatusF
     .ConfigureApiBehaviorOptions(options => options.InvalidModelStateResponseFactory = context =>
         new BadRequestObjectResult(new BaseResponse<object>(ResultCodeEnum.BadRequest, null,
             string.Join(" ", context.ModelState.Values.SelectMany(entry => entry.Errors).Select(error => error.ErrorMessage)))));
-builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
     c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme { Type = SecuritySchemeType.Http, Scheme = "bearer" });
@@ -145,7 +135,6 @@ builder.Services.AddSwaggerGen(c =>
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -163,6 +152,5 @@ app.MapControllers();
 
 app.Run();
 
-// lweh ? manedrouch 
 // to specifically target this class when building the fake client in unit tests
 public partial class Program { }

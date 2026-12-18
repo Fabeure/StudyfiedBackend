@@ -2,10 +2,8 @@
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 using StudyfiedBackend.BaseResponse;
-using StudyfiedBackend.Controllers.FlashCards;
 using StudyfiedBackend.Models;
 using StudyfiedBackend.Validation;
-using System;
 
 namespace StudyfiedBackend.Controllers.Resumes
 {

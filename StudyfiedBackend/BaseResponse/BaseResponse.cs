@@ -1,12 +1,8 @@
-﻿using System.Runtime.Serialization;
-
-namespace StudyfiedBackend.BaseResponse
+﻿namespace StudyfiedBackend.BaseResponse
 {
-    public class BaseResponse : IBaseResponse
+    public class BaseResponse : IWithResultCode
     {
-        [DataMember]
         public ResultCodeEnum ResultCode { get; set; }
-        [DataMember]
         public string? UserMessage { get; set; }
 
         public BaseResponse(ResultCodeEnum code, string userMessage = "")
@@ -33,7 +29,6 @@ namespace StudyfiedBackend.BaseResponse
             UserMessage = userMessage;
         }
 
-        [DataMember]
         public T? ResultItem { get; set; }
 
     }
@@ -50,7 +45,6 @@ namespace StudyfiedBackend.BaseResponse
             UserMessage = userMessage;
         }
 
-        [DataMember]
         public T? ResultItem { get; set; }
     }
 }

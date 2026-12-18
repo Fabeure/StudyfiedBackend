@@ -3,10 +3,7 @@ using StudyfiedBackend.Models;
 using StudyfiedBackend.BaseResponse;
 using StudyfiedBackend.Controllers.Gemini;
 using StudyfiedBackend.DataLayer;
-using Spire.Pdf;
-using Spire.Pdf.Graphics;
-using System.Drawing;
-using System.Drawing.Imaging;
+using DotnetGeminiSDK.Model;
 using StudyfiedBackend.DataLayer.Repositories.GenericMongoRepository;
 using MongoDB.Driver;
 
@@ -33,32 +30,17 @@ namespace StudyfiedBackend.Controllers.Resumes
                 await GenericGeminiClient.WaitBeforeAttempt(attempt);
                 Resume resumeResult = new Resume();
 
-                for (int i = 0; i < encodedImages.Count(); i++)
+                foreach (string base64image in encodedImages)
                 {
-                    using (MemoryStream ms2 = new MemoryStream())
+                    var geminiResponse = await _geminiClient.ImagePrompt(prompt, base64image, ImageMimeType.Jpeg);
+                    if (geminiResponse == null)
                     {
-
-                        string base64image = encodedImages[i];
-
-                        var geminiResponse = await GenericGeminiClient.getImagePrompt(_geminiClient, prompt, base64image);
-
-                        if (geminiResponse != null)
-                        {
-                            var detailledImageContent = geminiResponse.Candidates[0].Content.Parts[0].Text;
-                            var imageContentToSummarize = Prompts.DescribeStudyImage + detailledImageContent;
-
-                            var summarizedImageContent = await GenericGeminiClient.GetTextPrompt(_geminiClient, imageContentToSummarize);
-
-                            if (summarizedImageContent != null)
-                            {
-                                ResumesHelpers.processResumesResponse(resumeResult, summarizedImageContent);
-                            }
-                        }
-                        else
-                        {
-                            return new BaseResponse<Resume>(ResultCodeEnum.Failed, null, "gemini response is null");
-                        }
+                        return new BaseResponse<Resume>(ResultCodeEnum.Failed, null, "gemini response is null");
                     }
+
+                    var detailledImageContent = geminiResponse.Candidates[0].Content.Parts[0].Text;
+                    var summarizedImageContent = await GenericGeminiClient.GetTextPrompt(_geminiClient, Prompts.DescribeStudyImage + detailledImageContent);
+                    resumeResult.ResumeContents.Add(summarizedImageContent.Candidates[0].Content.Parts[0].Text);
                 }
 
                 if (resumeResult.IsCompleteFor(encodedImages.Count()))
@@ -73,11 +55,7 @@ namespace StudyfiedBackend.Controllers.Resumes
         {
             resumeWithUserId.UserId = userId;
             Resume addedResume = await _resumeRepository.CreateAsync(resumeWithUserId);
-            if (addedResume != null)
-            {
-                return new BaseResponse<Resume>(ResultCodeEnum.Created, addedResume, $"Resume added successfully for user {resumeWithUserId.UserId}");
-            }
-            return new BaseResponse<Resume>(ResultCodeEnum.Failed, null, $"Resume not added for user {resumeWithUserId.UserId}");
+            return new BaseResponse<Resume>(ResultCodeEnum.Created, addedResume, $"Resume added successfully for user {resumeWithUserId.UserId}");
         }
 
         public async Task<BaseResponse<Resume>> getExistingResume(string id, string userId)
@@ -93,11 +71,7 @@ namespace StudyfiedBackend.Controllers.Resumes
         public async Task<BaseResponse<List<Resume>>> getBatchExistingResume(string[] id, string userId)
         {
             List<Resume> resumes = (await _resumeRepository.GetDocumentsByIdsAsync(id)).Where(item => item.IsOwnedBy(userId)).ToList();
-            if (resumes != null)
-            {
-                return new BaseResponse<List<Resume>>(ResultCodeEnum.Success, resumes, "resumes fetched");
-            }
-            return new BaseResponse<List<Resume>>(ResultCodeEnum.Failed, null, "failed to fetch resumes");
+            return new BaseResponse<List<Resume>>(ResultCodeEnum.Success, resumes, "resumes fetched");
         }
 
         public async Task<PrimitiveBaseResponse<bool>> updateResume(Resume updatedResume, string userId)
@@ -142,12 +116,7 @@ namespace StudyfiedBackend.Controllers.Resumes
         {
             var filter = Builders<Resume>.Filter.Eq(resume => resume.UserId, userId);
             List<Resume> resumes = (await _resumeRepository.GetByFilter(filter)).ToList();
-
-            if (resumes != null)
-            {
-                return new BaseResponse<List<Resume>>(ResultCodeEnum.Success, resumes, $"found {resumes.Count()} resumes with user id : {userId}");
-            }
-            return new BaseResponse<List<Resume>>(ResultCodeEnum.Failed, null, "failed to fetch resumes");
+            return new BaseResponse<List<Resume>>(ResultCodeEnum.Success, resumes, $"found {resumes.Count()} resumes with user id : {userId}");
         }
     }
 }

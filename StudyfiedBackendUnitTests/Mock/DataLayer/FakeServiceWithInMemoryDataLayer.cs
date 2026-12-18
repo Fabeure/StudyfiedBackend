@@ -11,7 +11,6 @@ using Mongo2Go;
 using MongoDB.Driver;
 using MongoDbGenericRepository;
 using StudyfiedBackend.DataLayer;
-using System.Diagnostics;
 using System.IdentityModel.Tokens.Jwt;
 using System.Net.Http.Headers;
 using System.Security.Claims;

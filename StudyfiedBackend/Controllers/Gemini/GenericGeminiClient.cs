@@ -1,5 +1,4 @@
 ﻿using DotnetGeminiSDK.Client.Interfaces;
-using DotnetGeminiSDK.Model;
 using DotnetGeminiSDK.Model.Response;
 
 namespace StudyfiedBackend.Controllers.Gemini
@@ -21,26 +20,12 @@ namespace StudyfiedBackend.Controllers.Gemini
                 await WaitBeforeAttempt(attempt);
                 var response = await geminiClient.TextPrompt(textPrompt);
 
-                if (response != null && isValidResponseContents(response))
+                if (isValidResponseContents(response))
                 {
                     return response;
                 }
             }
             throw new Exception($"No valid Gemini response after {MaxAttempts} attempts");
-        }
-
-        public static async Task<GeminiMessageResponse> getImagePrompt(IGeminiClient geminiClient, string textPrompt, string base64image)
-        {
-            var response = await geminiClient.ImagePrompt(textPrompt, base64image, ImageMimeType.Jpeg);
-
-            if (response != null)
-            {
-                return response;
-            }
-            else
-            {
-                return null;
-            }
         }
 
         public static bool isValidResponseContents(GeminiMessageResponse response)

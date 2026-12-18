@@ -1,5 +1,4 @@
-﻿using System;
-namespace StudyfiedBackend.Dtos
+﻿namespace StudyfiedBackend.Dtos
 {
     public class RegisterResponse
     {

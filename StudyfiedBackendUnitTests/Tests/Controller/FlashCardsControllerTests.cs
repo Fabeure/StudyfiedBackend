@@ -4,7 +4,6 @@ using StudyfiedBackend.Models;
 using StudyfiedBackendUnitTests.Helpers;
 using StudyfiedBackendUnitTests.Helpers.ServiceInterfaces.FlashCards;
 using StudyfiedBackendUnitTests.Mock.DataLayer;
-using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Json;
 

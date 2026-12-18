@@ -21,11 +21,6 @@ namespace StudyfiedBackend.Models
             this.userId = userId;
         }   
 
-        public bool hasUser()
-        {
-            return this.userId != "NA";
-        }
-
         public bool IsOwnedBy(string userId)
         {
             return this.userId == userId;

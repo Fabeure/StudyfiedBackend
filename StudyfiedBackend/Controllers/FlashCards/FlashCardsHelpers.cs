@@ -13,10 +13,7 @@ namespace StudyfiedBackend.Controllers.FlashCards
         public static FlashCard processFlashCardResponse(GeminiMessageResponse response)
         {
             string responseText = response.Candidates[0].Content.Parts[0].Text;
-            Dictionary<string, string> flashCardContents = doProcessFlashCardObject(data: responseText);
-            FlashCard flashCard = buildFlashCardObject(flashCardContents);
-
-            return flashCard;
+            return new FlashCard(doProcessFlashCardObject(data: responseText));
         }
 
         public static Dictionary<string, string> doProcessFlashCardObject(string data)
@@ -38,19 +35,9 @@ namespace StudyfiedBackend.Controllers.FlashCards
 
                     result[question] = answer;
                 }
-                // Handle cases where there might be extra/missing information
-                else
-                {
-                }
             }
 
             return result;
-        }
-
-        public static FlashCard buildFlashCardObject(Dictionary<string, string> items)
-        {
-            FlashCard flashCard = new FlashCard(items);
-            return flashCard;
         }
     }
 }

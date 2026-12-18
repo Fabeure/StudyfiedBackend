@@ -22,10 +22,7 @@ namespace StudyfiedBackend.Models
         public int? numberOfQuestion { get; set; }
         public Dictionary<string, List<Answer>> questionAnswerPairs { get; set; } = new Dictionary<string, List<Answer>>();
 
-        public Quiz()
-        {
-            // Parameterless constructor
-        }
+        public Quiz() { }
         public Quiz(string topic, string difficulty, int numberOfQuestion, string userId = "NA")
         {
             if (string.IsNullOrWhiteSpace(topic))
@@ -60,11 +57,6 @@ namespace StudyfiedBackend.Models
                 throw new ArgumentException("A question needs options with text and at least one correct answer");
             }
             questionAnswerPairs.Add(question, answers);
-        }
-
-        public bool hasUser()
-        {
-            return this.userId != "NA";
         }
 
         public bool IsOwnedBy(string userId)

@@ -8,7 +8,7 @@ namespace StudyfiedBackend.BaseResponse
     {
         public void OnResultExecuting(ResultExecutingContext context)
         {
-            if (context.Result is ObjectResult { Value: IBaseResponse response } result)
+            if (context.Result is ObjectResult { Value: IWithResultCode response } result)
             {
                 result.StatusCode = response.ResultCode switch
                 {
