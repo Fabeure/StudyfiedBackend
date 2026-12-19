@@ -1,6 +1,7 @@
 ﻿using MongoDB.Driver;
 using MongoDbGenericRepository.Attributes;
 using StudyfiedBackend.DataLayer.Repositories.GenericMongoRepository;
+using StudyfiedBackend.Models;
 using System.Reflection;
 
 namespace StudyfiedBackend.DataLayer
@@ -25,13 +26,26 @@ namespace StudyfiedBackend.DataLayer
 
         public IMongoRepository<T> GetRepository<T>() where T : class
         {
+            return new MongoRepository<T>(GetCollection<T>());
+        }
+
+        // "My items" queries filter on the owner. CreateOne is a no-op if the index exists.
+        public void CreateIndexes()
+        {
+            GetCollection<FlashCard>().Indexes.CreateOne(new CreateIndexModel<FlashCard>(Builders<FlashCard>.IndexKeys.Ascending(flashCard => flashCard.userId)));
+            GetCollection<Quiz>().Indexes.CreateOne(new CreateIndexModel<Quiz>(Builders<Quiz>.IndexKeys.Ascending(quiz => quiz.userId)));
+            GetCollection<Resume>().Indexes.CreateOne(new CreateIndexModel<Resume>(Builders<Resume>.IndexKeys.Ascending(resume => resume.UserId)));
+        }
+
+        private IMongoCollection<T> GetCollection<T>()
+        {
             var collectionName = typeof(T).GetCustomAttributes<CollectionNameAttribute>()
               .FirstOrDefault()?.Name;
             if (collectionName == null)
             {
                 throw new ArgumentException("Data model must have a CollectionName attribute");
             }
-            return new MongoRepository<T>(_database.GetCollection<T>(collectionName));
+            return _database.GetCollection<T>(collectionName);
         }
     }
 

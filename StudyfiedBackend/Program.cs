@@ -135,6 +135,8 @@ builder.Services.AddSwaggerGen(c =>
 
 var app = builder.Build();
 
+app.Services.GetRequiredService<IMongoContext>().CreateIndexes();
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
