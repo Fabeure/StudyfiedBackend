@@ -55,5 +55,11 @@ namespace StudyfiedBackend.DataLayer.Repositories.GenericMongoRepository
         {
             return await _collection.Find(filter).ToListAsync();
         }
+
+        // Atomic: of two concurrent calls with the same filter, only one gets the document.
+        public async Task<T?> FindOneAndUpdateAsync(FilterDefinition<T> filter, UpdateDefinition<T> update)
+        {
+            return await _collection.FindOneAndUpdateAsync(filter, update);
+        }
     }
 }

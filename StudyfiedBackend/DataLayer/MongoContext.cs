@@ -35,6 +35,11 @@ namespace StudyfiedBackend.DataLayer
             GetCollection<FlashCard>().Indexes.CreateOne(new CreateIndexModel<FlashCard>(Builders<FlashCard>.IndexKeys.Ascending(flashCard => flashCard.userId)));
             GetCollection<Quiz>().Indexes.CreateOne(new CreateIndexModel<Quiz>(Builders<Quiz>.IndexKeys.Ascending(quiz => quiz.userId)));
             GetCollection<Resume>().Indexes.CreateOne(new CreateIndexModel<Resume>(Builders<Resume>.IndexKeys.Ascending(resume => resume.UserId)));
+
+            var refreshTokens = GetCollection<RefreshToken>().Indexes;
+            refreshTokens.CreateOne(new CreateIndexModel<RefreshToken>(Builders<RefreshToken>.IndexKeys.Ascending(token => token.TokenHash), new CreateIndexOptions { Unique = true }));
+            // TTL: MongoDB deletes expired tokens.
+            refreshTokens.CreateOne(new CreateIndexModel<RefreshToken>(Builders<RefreshToken>.IndexKeys.Ascending(token => token.ExpiresAt), new CreateIndexOptions { ExpireAfter = TimeSpan.Zero }));
         }
 
         private IMongoCollection<T> GetCollection<T>()

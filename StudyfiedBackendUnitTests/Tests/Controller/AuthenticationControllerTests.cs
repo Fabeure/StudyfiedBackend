@@ -1,7 +1,11 @@
 ﻿using FluentAssertions;
+using MongoDB.Bson;
+using MongoDB.Driver;
+using StudyfiedBackend.Dtos;
 using StudyfiedBackendUnitTests.Helpers;
 using StudyfiedBackendUnitTests.Mock.DataLayer;
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 
 namespace StudyfiedBackendUnitTests.Tests.Controller
@@ -63,6 +67,78 @@ namespace StudyfiedBackendUnitTests.Tests.Controller
 
             (await LoginAsync(client, email, Password)).StatusCode.Should().Be(HttpStatusCode.BadRequest);
         }
+
+        [Fact]
+        public async Task RefreshReturnsWorkingTokens()
+        {
+            var client = fakeClientWithInMemoryDataLayer.CreateClient(null);
+            var login = await RegisterAndLoginAsync(client);
+
+            var response = await RefreshAsync(client, login.RefreshToken);
+
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+            var refreshed = (await response.Content.ReadFromJsonAsync<LoginResponse>())!;
+            refreshed.RefreshToken.Should().NotBe(login.RefreshToken);
+            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", refreshed.AccessToken);
+            (await client.PostAsync($"{URLEnums.FLASHCARDS}/generate?topic=history&numberOfFlashCards=1", null)).StatusCode.Should().Be(HttpStatusCode.OK);
+            (await RefreshAsync(client, refreshed.RefreshToken)).StatusCode.Should().Be(HttpStatusCode.OK);
+        }
+
+        [Fact]
+        public async Task RefreshRejectsAnAlreadyUsedToken()
+        {
+            var client = fakeClientWithInMemoryDataLayer.CreateClient(null);
+            var login = await RegisterAndLoginAsync(client);
+
+            (await RefreshAsync(client, login.RefreshToken)).StatusCode.Should().Be(HttpStatusCode.OK);
+            (await RefreshAsync(client, login.RefreshToken)).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        }
+
+        [Fact]
+        public async Task RefreshRejectsATokenAfterLogout()
+        {
+            var client = fakeClientWithInMemoryDataLayer.CreateClient(null);
+            var login = await RegisterAndLoginAsync(client);
+
+            (await LogoutAsync(client, login.RefreshToken)).StatusCode.Should().Be(HttpStatusCode.NoContent);
+            (await RefreshAsync(client, login.RefreshToken)).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+            (await LogoutAsync(client, "unknown-token")).StatusCode.Should().Be(HttpStatusCode.NoContent);
+        }
+
+        [Fact]
+        public async Task RefreshRejectsAGarbageToken()
+        {
+            var client = fakeClientWithInMemoryDataLayer.CreateClient(null);
+
+            (await RefreshAsync(client, "garbage")).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        }
+
+        [Fact]
+        public async Task RefreshTokenIsStoredHashedWithADateExpiry()
+        {
+            var client = fakeClientWithInMemoryDataLayer.CreateClient(null);
+            var login = await RegisterAndLoginAsync(client);
+
+            var stored = await fakeClientWithInMemoryDataLayer.Database.GetCollection<BsonDocument>("RefreshTokens")
+                .Find(Builders<BsonDocument>.Filter.Eq("UserId", login.UserId)).SingleAsync();
+
+            stored.ToJson().Should().NotContain(login.RefreshToken);
+            // The TTL index only deletes BSON dates.
+            stored["ExpiresAt"].IsBsonDateTime.Should().BeTrue();
+        }
+
+        private static async Task<LoginResponse> RegisterAndLoginAsync(HttpClient client)
+        {
+            var response = await LoginAsync(client, await RegisterAsync(client), Password);
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+            return (await response.Content.ReadFromJsonAsync<LoginResponse>())!;
+        }
+
+        private static Task<HttpResponseMessage> RefreshAsync(HttpClient client, string refreshToken)
+            => client.PostAsJsonAsync($"{URLEnums.AUTH}/refresh", new { RefreshToken = refreshToken });
+
+        private static Task<HttpResponseMessage> LogoutAsync(HttpClient client, string refreshToken)
+            => client.PostAsJsonAsync($"{URLEnums.AUTH}/logout", new { RefreshToken = refreshToken });
 
         private static async Task<string> RegisterAsync(HttpClient client)
         {
