@@ -108,7 +108,7 @@ namespace StudyfiedBackend.Controllers.Authentication
                 var roleClaims = roles.Select(x => new Claim(ClaimTypes.Role, x));
                 claims.AddRange(roleClaims);
 
-                var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["jwt_key"]!));
+                var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration[ConfigKeys.JwtKey]!));
                 var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
                 var expires = DateTime.Now.AddMinutes(30);
 

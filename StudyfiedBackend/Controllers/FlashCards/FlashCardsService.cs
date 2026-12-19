@@ -102,7 +102,7 @@ namespace StudyfiedBackend.Controllers.FlashCards
         public async Task<BaseResponse<List<FlashCard>>> getFlashCardsByUserId(string userId)
         {
 
-            var filter = Builders<FlashCard>.Filter.Eq("userId", userId);
+            var filter = Builders<FlashCard>.Filter.Eq(flashCard => flashCard.userId, userId);
             List<FlashCard> flashCards = (await _flashCardRepository.GetByFilter(filter)).ToList();
             return new BaseResponse<List<FlashCard>>(ResultCodeEnum.Success, flashCards, $"found {flashCards.Count()} flashcards with user id : {userId}");
         }

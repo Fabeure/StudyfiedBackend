@@ -19,6 +19,7 @@ using DotnetGeminiSDK.Client.Interfaces;
 using DotnetGeminiSDK.Client;
 using DotnetGeminiSDK.Config;
 using Microsoft.OpenApi.Models;
+using StudyfiedBackend;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -31,6 +32,7 @@ if (File.Exists(envFile))
         .Select(kv => new KeyValuePair<string, string?>(kv[0].Trim(), kv[1].Trim().Trim('"'))));
 
 string[] origins = { "https://fabeure.github.io", "https://localhost:5173", "https://saber-azouzi.github.io", "http://localhost:4200" };
+const string corsPolicy = "AllowSpecificOrigin";
 BsonSerializer.RegisterSerializer(new GuidSerializer(MongoDB.Bson.BsonType.String));
 BsonSerializer.RegisterSerializer(new DateTimeSerializer(MongoDB.Bson.BsonType.String));
 BsonSerializer.RegisterSerializer(new DateTimeOffsetSerializer(MongoDB.Bson.BsonType.String));
@@ -39,8 +41,8 @@ var mongoDbIdentityConfig = new MongoDbIdentityConfiguration
 {
     MongoDbSettings = new MongoDbSettings
     {
-        ConnectionString = builder.Configuration["mongodb_uri"],
-        DatabaseName = "Studyfied"
+        ConnectionString = builder.Configuration[ConfigKeys.MongoDbUri],
+        DatabaseName = builder.Configuration[ConfigKeys.MongoDbDatabaseName]
     },
     IdentityOptionsAction = options =>
     {
@@ -63,7 +65,7 @@ builder.Services.ConfigureMongoDbIdentityUserOnly<ApplicationUser, Guid>(mongoDb
     .AddUserManager<UserManager<ApplicationUser>>()
     .AddSignInManager<SignInManager<ApplicationUser>>();
 
-var jwtKey = builder.Configuration["jwt_key"] ?? throw new InvalidOperationException("jwt_key is not configured");
+var jwtKey = builder.Configuration[ConfigKeys.JwtKey] ?? throw new InvalidOperationException($"{ConfigKeys.JwtKey} is not configured");
 
 builder.Services.AddAuthentication(x =>
 {
@@ -94,17 +96,19 @@ builder.Services.AddSingleton<IMongoContext, MongoContext>();
 
 builder.Services.AddSingleton<IGeminiClient>(provider =>
 {
-    var apiKey = builder.Configuration["gemini_api_key"];
+    const string model = "gemini-3.5-flash-lite";
+    const string modelsUrl = "https://generativelanguage.googleapis.com/v1beta/models";
+    var apiKey = builder.Configuration[ConfigKeys.GeminiApiKey];
     var config = new GoogleGeminiConfig
     {
         ApiKey = apiKey,
-        DefaultTextModel = "gemini-3.5-flash-lite",
+        DefaultTextModel = model,
 
         // CRITICAL: Override ALL base URLs to match your model
-        TextBaseUrl = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite",
-        ImageBaseUrl = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite",
-        ModelBaseUrl = "https://generativelanguage.googleapis.com/v1beta/models",
-        EmbeddingBaseUrl = "https://generativelanguage.googleapis.com/v1beta/models",
+        TextBaseUrl = $"{modelsUrl}/{model}",
+        ImageBaseUrl = $"{modelsUrl}/{model}",
+        ModelBaseUrl = modelsUrl,
+        EmbeddingBaseUrl = modelsUrl,
 
         DefaultEmbeddingModel = "models/embedding-001"
     };
@@ -112,7 +116,7 @@ builder.Services.AddSingleton<IGeminiClient>(provider =>
 });
 
 builder.Services.AddCors(options =>
-    options.AddPolicy("AllowSpecificOrigin",
+    options.AddPolicy(corsPolicy,
     builder => builder
     .AllowAnyHeader()
     .WithOrigins(origins)
@@ -126,10 +130,10 @@ builder.Services.AddControllers(options => options.Filters.Add<ResultCodeStatusF
             string.Join(" ", context.ModelState.Values.SelectMany(entry => entry.Errors).Select(error => error.ErrorMessage)))));
 builder.Services.AddSwaggerGen(c =>
 {
-    c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme { Type = SecuritySchemeType.Http, Scheme = "bearer" });
+    c.AddSecurityDefinition(JwtBearerDefaults.AuthenticationScheme, new OpenApiSecurityScheme { Type = SecuritySchemeType.Http, Scheme = "bearer" });
     c.AddSecurityRequirement(new OpenApiSecurityRequirement
     {
-        [new OpenApiSecurityScheme { Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "Bearer" } }] = Array.Empty<string>()
+        [new OpenApiSecurityScheme { Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = JwtBearerDefaults.AuthenticationScheme } }] = Array.Empty<string>()
     });
 });
 
@@ -143,7 +147,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseCors("AllowSpecificOrigin");
+app.UseCors(corsPolicy);
 
 app.UseHttpsRedirection();
 

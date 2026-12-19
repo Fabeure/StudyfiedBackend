@@ -23,7 +23,7 @@ namespace StudyfiedBackend.Models
         public Dictionary<string, List<Answer>> questionAnswerPairs { get; set; } = new Dictionary<string, List<Answer>>();
 
         public Quiz() { }
-        public Quiz(string topic, string difficulty, int numberOfQuestion, string userId = "NA")
+        public Quiz(string topic, string difficulty, int numberOfQuestion, string userId = UserIds.NotAssigned)
         {
             if (string.IsNullOrWhiteSpace(topic))
             {

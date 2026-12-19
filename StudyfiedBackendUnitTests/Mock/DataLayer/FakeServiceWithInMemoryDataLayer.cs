@@ -10,6 +10,7 @@ using Microsoft.IdentityModel.Tokens;
 using Mongo2Go;
 using MongoDB.Driver;
 using MongoDbGenericRepository;
+using StudyfiedBackend;
 using StudyfiedBackend.DataLayer;
 using System.IdentityModel.Tokens.Jwt;
 using System.Net.Http.Headers;
@@ -47,8 +48,8 @@ namespace StudyfiedBackendUnitTests.Mock.DataLayer
                 .WithWebHostBuilder(builder =>
                 {
                     // The app refuses to start without these, and CI has no .env.
-                    builder.UseSetting("mongodb_uri", mongoUri);
-                    builder.UseSetting("jwt_key", Convert.ToHexString(RandomNumberGenerator.GetBytes(32)));
+                    builder.UseSetting(ConfigKeys.MongoDbUri, mongoUri);
+                    builder.UseSetting(ConfigKeys.JwtKey, Convert.ToHexString(RandomNumberGenerator.GetBytes(32)));
                     builder.ConfigureTestServices(services =>
                     {
                         // Replace existing MongoDB context
@@ -61,7 +62,7 @@ namespace StudyfiedBackendUnitTests.Mock.DataLayer
                         services.AddSingleton(FakeGemini());
                     });
                 });
-            JwtKey = _appFactory.Services.GetRequiredService<IConfiguration>()["jwt_key"]!;
+            JwtKey = _appFactory.Services.GetRequiredService<IConfiguration>()[ConfigKeys.JwtKey]!;
             FakeHttpClient = CreateClient(JwtKey);
         }
 

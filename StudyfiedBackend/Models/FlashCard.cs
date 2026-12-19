@@ -15,7 +15,7 @@ namespace StudyfiedBackend.Models
 
         public string? userId { get; set; }
 
-        public FlashCard(Dictionary<string, string> items, string userId = "NA")
+        public FlashCard(Dictionary<string, string> items, string userId = UserIds.NotAssigned)
         {
             this.items = items;
             this.userId = userId;

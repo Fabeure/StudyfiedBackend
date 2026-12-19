@@ -22,7 +22,7 @@ namespace StudyfiedBackend.Models
         public Resume()
         {
             this.ResumeContents = new List<string>();
-            this.UserId = "NA";
+            this.UserId = UserIds.NotAssigned;
         }   
 
         public bool IsOwnedBy(string userId)

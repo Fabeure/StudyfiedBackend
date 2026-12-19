@@ -7,6 +7,10 @@ namespace StudyfiedBackend.Controllers.Quize
 {
     public class QuizHelper
     {
+        // Output format the prompts below ask Gemini for.
+        private const char ItemSeparator = '#';
+        private const char OptionValiditySeparator = ':';
+
         public static async Task<List<Question>> GenerateQuestion(string topic, string difficulty, int numberOfQuestions, IGeminiClient geminiClient)
         {
             List<Question> questions = new List<Question>();
@@ -17,7 +21,7 @@ namespace StudyfiedBackend.Controllers.Quize
 
             var geminiResponse = await GenericGeminiClient.GetTextPrompt(geminiClient, questionsPrompt);
 
-            string[] questionsArray = geminiResponse.Candidates[0].Content.Parts[0].Text.Split('#');
+            string[] questionsArray = geminiResponse.Candidates[0].Content.Parts[0].Text.Split(ItemSeparator);
             foreach (string question in questionsArray)
             {
                 questions.Add(new Question(question));
@@ -33,21 +37,14 @@ namespace StudyfiedBackend.Controllers.Quize
 
             var geminiResponse = await GenericGeminiClient.GetTextPrompt(geminiClient, responsesPrompt);
 
-            string[] responsesArray = geminiResponse.Candidates[0].Content.Parts[0].Text.Split('#');
+            string[] responsesArray = geminiResponse.Candidates[0].Content.Parts[0].Text.Split(ItemSeparator);
             foreach (string response in responsesArray)
             {
-                string[] parts = response.Split(":");
-                if (parts.Length == 2)
+                string[] parts = response.Split(OptionValiditySeparator);
+                // Case-insensitive and ignores surrounding whitespace.
+                if (parts.Length == 2 && bool.TryParse(parts[1], out bool isCorrect))
                 {
-                    string validity = parts[1].ToLower().Trim();
-                    if (validity == "true")
-                    {
-                        responses.Add(new Answer(parts[0], true));
-                    }
-                    else if (validity == "false")
-                    {
-                        responses.Add(new Answer(parts[0], false));
-                    }
+                    responses.Add(new Answer(parts[0], isCorrect));
                 }
             }
             return responses;

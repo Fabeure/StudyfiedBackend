@@ -138,7 +138,7 @@ namespace StudyfiedBackend.Controllers.Quize
 
         public async Task<BaseResponse<List<Quiz>>> getQuizzesByUserId(string userId)
         {
-            var filter = Builders<Quiz>.Filter.Eq("userId", userId);
+            var filter = Builders<Quiz>.Filter.Eq(quiz => quiz.userId, userId);
             List<Quiz> quizzes = (await _quizRepository.GetByFilter(filter)).ToList();
             return new BaseResponse<List<Quiz>>(ResultCodeEnum.Success, quizzes, $"found {quizzes.Count()} Quizzes with the user id : {userId}");
         }

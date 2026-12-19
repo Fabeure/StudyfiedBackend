@@ -13,9 +13,9 @@ namespace StudyfiedBackend.DataLayer
 
         public MongoContext(IConfiguration configuration)
         {
-            var connectionString = configuration.GetValue<string>("mongodb_uri");
+            var connectionString = configuration.GetValue<string>(ConfigKeys.MongoDbUri);
             _client = new MongoClient(connectionString);
-            _database = _client.GetDatabase(configuration.GetValue<string>("MongoDB:DatabaseName"));
+            _database = _client.GetDatabase(configuration.GetValue<string>(ConfigKeys.MongoDbDatabaseName));
         }
 
         public MongoContext(MongoClient client, IMongoDatabase database)
