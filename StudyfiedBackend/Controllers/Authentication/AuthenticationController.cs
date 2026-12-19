@@ -104,9 +104,6 @@ namespace StudyfiedBackend.Controllers.Authentication
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
                 new Claim(ClaimTypes.NameIdentifier, user.Id.ToString())
             };
-                var roles = await _userManager.GetRolesAsync(user);
-                var roleClaims = roles.Select(x => new Claim(ClaimTypes.Role, x));
-                claims.AddRange(roleClaims);
 
                 var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration[ConfigKeys.JwtKey]!));
                 var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
