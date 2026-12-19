@@ -7,5 +7,6 @@
         public const string MongoDbUri = "mongodb_uri";
         public const string GeminiApiKey = "gemini_api_key";
         public const string MongoDbDatabaseName = "MongoDB:DatabaseName";
+        public const string DevAuthBypass = "dev_auth_bypass";
     }
 }

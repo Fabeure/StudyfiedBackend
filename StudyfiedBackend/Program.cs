@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Text;
 using AspNetCore.Identity.MongoDbCore.Extensions;
 using AspNetCore.Identity.MongoDbCore.Infrastructure;
@@ -38,9 +39,9 @@ var jwtKey = builder.Configuration[ConfigKeys.JwtKey] ?? throw new InvalidOperat
 
 // --- MongoDB ---
 
-BsonSerializer.RegisterSerializer(new GuidSerializer(BsonType.String));
-BsonSerializer.RegisterSerializer(new DateTimeSerializer(BsonType.String));
-BsonSerializer.RegisterSerializer(new DateTimeOffsetSerializer(BsonType.String));
+BsonSerializer.TryRegisterSerializer(new GuidSerializer(BsonType.String));
+BsonSerializer.TryRegisterSerializer(new DateTimeSerializer(BsonType.String));
+BsonSerializer.TryRegisterSerializer(new DateTimeOffsetSerializer(BsonType.String));
 
 builder.Services.AddSingleton<IMongoContext, MongoContext>();
 
@@ -153,6 +154,20 @@ if (app.Environment.IsDevelopment())
 app.UseCors(corsPolicy);
 app.UseHttpsRedirection();
 app.UseAuthentication(); // Who is calling: reads and verifies the JWT.
+
+// Local Swagger testing: requests without a valid token run as a fixed user. Never on outside Development.
+if (app.Environment.IsDevelopment() && app.Configuration.GetValue<bool>(ConfigKeys.DevAuthBypass))
+{
+    const string devUserId = "local-dev-user";
+    app.Logger.LogWarning("{Setting} is on: requests without a valid token run as {UserId}", ConfigKeys.DevAuthBypass, devUserId);
+    app.Use((context, next) =>
+    {
+        if (context.User.Identity?.IsAuthenticated != true)
+            context.User = new ClaimsPrincipal(new ClaimsIdentity(new[] { new Claim(ClaimTypes.NameIdentifier, devUserId) }, ConfigKeys.DevAuthBypass));
+        return next();
+    });
+}
+
 app.UseAuthorization();  // May they call this: enforces [Authorize].
 app.MapControllers();
 

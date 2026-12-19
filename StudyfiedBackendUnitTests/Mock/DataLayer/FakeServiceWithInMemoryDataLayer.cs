@@ -1,6 +1,7 @@
 ﻿using DotnetGeminiSDK.Client.Interfaces;
 using DotnetGeminiSDK.Model.Response;
 using FakeItEasy;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
@@ -78,6 +79,14 @@ namespace StudyfiedBackendUnitTests.Mock.DataLayer
             }
             return client;
         }
+
+        // A client without a token, on an app started with dev_auth_bypass on.
+        public HttpClient CreateClientWithDevAuthBypass(string environment) =>
+            _appFactory.WithWebHostBuilder(builder =>
+            {
+                builder.UseEnvironment(environment);
+                builder.UseSetting(ConfigKeys.DevAuthBypass, "true");
+            }).CreateClient();
 
         // Replies in the formats the flashcard and quiz parsers expect, so tests need no Gemini key or network.
         private static IGeminiClient FakeGemini()

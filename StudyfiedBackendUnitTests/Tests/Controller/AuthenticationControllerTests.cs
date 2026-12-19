@@ -28,6 +28,18 @@ namespace StudyfiedBackendUnitTests.Tests.Controller
             response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
         }
 
+        [Theory]
+        [InlineData("Development", HttpStatusCode.OK)]
+        [InlineData("Production", HttpStatusCode.Unauthorized)]
+        public async Task DevAuthBypassOnlyWorksInDevelopment(string environment, HttpStatusCode expected)
+        {
+            var client = fakeClientWithInMemoryDataLayer.CreateClientWithDevAuthBypass(environment);
+
+            var response = await client.PostAsync($"{URLEnums.FLASHCARDS}/generate?topic=history&numberOfFlashCards=1", null);
+
+            response.StatusCode.Should().Be(expected);
+        }
+
         private const string Password = "Correct-Pass1";
 
         [Fact]
