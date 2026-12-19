@@ -2,12 +2,15 @@ using System.Security.Claims;
 using System.Text;
 using AspNetCore.Identity.MongoDbCore.Extensions;
 using AspNetCore.Identity.MongoDbCore.Infrastructure;
+using DotnetGeminiSDK;
 using DotnetGeminiSDK.Client;
 using DotnetGeminiSDK.Client.Interfaces;
 using DotnetGeminiSDK.Config;
+using DotnetGeminiSDK.Requester.Interfaces;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using MongoDB.Bson;
@@ -27,7 +30,6 @@ var builder = WebApplication.CreateBuilder(args);
 
 // --- Configuration ---
 
-// Repo-root .env, 4 levels above bin/<Config>/<TFM>/. Absent in Docker, which uses real env vars.
 var envFile = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".env");
 if (File.Exists(envFile))
     builder.Configuration.AddInMemoryCollection(File.ReadAllLines(envFile)
@@ -95,24 +97,24 @@ builder.Services.AddScoped<IResumesService, ResumesService>();
 builder.Services.AddScoped<IChatBotService, ChatBotService>();
 builder.Services.AddScoped<IUsersService, UsersService>();
 
-builder.Services.AddSingleton<IGeminiClient>(_ =>
+builder.Services.AddGeminiClient(gemini =>
 {
     const string model = "gemini-3.5-flash-lite";
     const string modelsUrl = "https://generativelanguage.googleapis.com/v1beta/models";
-    return new GeminiClient(new GoogleGeminiConfig
-    {
-        ApiKey = builder.Configuration[ConfigKeys.GeminiApiKey],
-        DefaultTextModel = model,
+    gemini.ApiKey = builder.Configuration[ConfigKeys.GeminiApiKey] ?? string.Empty;
+    gemini.DefaultTextModel = model;
 
-        // CRITICAL: Override ALL base URLs to match your model
-        TextBaseUrl = $"{modelsUrl}/{model}",
-        ImageBaseUrl = $"{modelsUrl}/{model}",
-        ModelBaseUrl = modelsUrl,
-        EmbeddingBaseUrl = modelsUrl,
+    // The SDK's default URLs point at gemini-1.5-pro, so override all of them.
+    gemini.TextBaseUrl = $"{modelsUrl}/{model}";
+    gemini.ImageBaseUrl = $"{modelsUrl}/{model}";
+    gemini.ModelBaseUrl = modelsUrl;
+    gemini.EmbeddingBaseUrl = modelsUrl;
 
-        DefaultEmbeddingModel = "models/embedding-001"
-    });
+    gemini.DefaultEmbeddingModel = "models/embedding-001";
 });
+// The SDK registers GeminiClient by type, but DI cannot choose between its constructors.
+builder.Services.Replace(ServiceDescriptor.Singleton<IGeminiClient>(services =>
+    new GeminiClient(services.GetRequiredService<GoogleGeminiConfig>(), services.GetRequiredService<IApiRequester>())));
 
 // --- Web API: CORS, controllers, Swagger ---
 
